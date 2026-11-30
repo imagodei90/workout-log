@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a0a0a">
+<title>Meals 섹션 디자인 프리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --surface-2: #161616;
+    --border: #1f1f23;
+    --text: #fafafa;
+    --muted: #71717a;
+    --accent: #FF1A8C;
+    --green: #84cc16;
+    --amber: #f59e0b;
+    --sec-meals: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, "SF Pro Display", "Pretendard", sans-serif;
+    padding: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 60px;
+  }
+  @media (max-width: 480px) { body { padding: 12px; } }
+
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .top { padding: 8px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+
+  .label-mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .section-header {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.12em; margin: 16px 0 6px; padding-left: 4px;
+  }
+
+  /* 옵션 카드 */
+  .opt { margin-bottom: 28px; }
+  .opt-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .opt-tag {
+    background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 5px;
+  }
+  .opt-name { font-size: 15px; font-weight: 600; }
+  .opt-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 6px 0 10px; }
+  .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+
+  /* 기존 routines.html 의 행 스타일 그대로 */
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 4px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: background 0.12s;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:active { background: var(--surface-2); }
+  .item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--sec-meals); }
+  .item-label { flex: 1; font-size: 14px; color: var(--text); }
+  .item.checked .item-label { color: var(--muted); text-decoration: line-through; }
+  .item.checked.rec .item-label { text-decoration: none; color: var(--text); }
+  .item-note {
+    font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+  .item-check {
+    width: 22px; height: 22px; border: 1.5px solid var(--border);
+    border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .item.checked .item-check { background: var(--green); border-color: var(--green); }
+  .item.checked .item-check::after { content: "✓"; color: #000; font-weight: 700; font-size: 12px; }
+  .item.checked.amber .item-check { background: var(--amber); border-color: var(--amber); }
+  .bonus-badge {
+    background: rgba(113,113,122,0.2); color: var(--muted);
+    padding: 1px 5px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.1em;
+    margin-left: 6px; vertical-align: middle;
+  }
+
+  /* B: 한 행에 토글 두 개 */
+  .pill-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 4px; border-bottom: 1px solid var(--border);
+  }
+  .pill-row:last-child { border-bottom: none; }
+  .pill-row .item-label { flex: 1; }
+  .pills { display: flex; gap: 6px; flex-shrink: 0; }
+  .pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em;
+    padding: 7px 11px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .pill.on.clean { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+  .pill.on.alc { background: var(--amber); border-color: var(--amber); color: #000; font-weight: 600; }
+
+  /* C: 2x2 매트릭스 */
+  .matrix { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; align-items: center; }
+  .mx-head {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted);
+    letter-spacing: 0.1em; text-align: center; padding-bottom: 2px;
+  }
+  .mx-rowlabel { font-size: 13px; color: var(--text); }
+  .mx-cell {
+    height: 46px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+    user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.14s;
+  }
+  .mx-cell.on.clean { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
+  .mx-cell.on.alc { background: var(--amber); border-color: var(--amber); color: #000; font-weight: 700; }
+
+  .note {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.7;
+    margin-top: 28px;
+  }
+  .note b { color: var(--text); font-weight: 600; }
+  .legend { display: flex; gap: 14px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Meals 섹션 디자인 프리뷰</h1>
+  <div class="sub">
+    점심·저녁의 클린 식단과 음주를 기록하는 4개 항목. 셋 다 눌러서 동작합니다.<br>
+    모두 달성률 계산에서 제외됩니다 (optionalProgress).
+  </div>
+</div>
+
+<!-- ============ A ============ -->
+<div class="opt">
+  <div class="opt-head"><span class="opt-tag">A</span><span class="opt-name">개별 행 4개</span></div>
+  <div class="opt-desc">
+    기존 모든 항목과 똑같은 구조. Meals 섹션을 새로 만들고 항목 4개를 나열합니다.
+    배우거나 적응할 것이 없고, 나중에 항목을 더 붙이기도 쉽습니다. 대신 화면에서 4줄을 차지합니다.
+  </div>
+  <div class="frame">
+    <div class="section-header">MEALS</div>
+    <div class="item" data-a="lunch_clean"><div class="item-dot"></div>
+      <div class="item-label">Lunch Clean<span class="bonus-badge">OPTIONAL</span></div><div class="item-check"></div></div>
+    <div class="item rec amber" data-a="lunch_alcohol"><div class="item-dot"></div>
+      <div class="item-label">Lunch Alcohol<span class="bonus-badge">OPTIONAL</span></div><div class="item-check"></div></div>
+    <div class="item" data-a="dinner_clean"><div class="item-dot"></div>
+      <div class="item-label">Dinner Clean<span class="bonus-badge">OPTIONAL</span></div><div class="item-check"></div></div>
+    <div class="item rec amber" data-a="dinner_alcohol"><div class="item-dot"></div>
+      <div class="item-label">Dinner Alcohol<span class="bonus-badge">OPTIONAL</span></div><div class="item-check"></div></div>
+  </div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="opt">
+  <div class="opt-head"><span class="opt-tag">B</span><span class="opt-name">끼니별 한 행 + 토글 두 개</span></div>
+  <div class="opt-desc">
+    Lunch와 Dinner가 각각 한 줄이고, 오른쪽에 CLEAN과 ALCOHOL 토글이 붙습니다.
+    두 줄로 끝나고 끼니가 판단 단위로 보입니다. 저장되는 데이터는 A와 동일한 4개입니다.
+  </div>
+  <div class="frame">
+    <div class="section-header">MEALS</div>
+    <div class="pill-row"><div class="item-dot"></div>
+      <div class="item-label">Lunch</div>
+      <div class="pills">
+        <div class="pill clean" data-b="lunch_clean">CLEAN</div>
+        <div class="pill alc" data-b="lunch_alcohol">ALCOHOL</div>
+      </div>
+    </div>
+    <div class="pill-row"><div class="item-dot"></div>
+      <div class="item-label">Dinner</div>
+      <div class="pills">
+        <div class="pill clean" data-b="dinner_clean">CLEAN</div>
+        <div class="pill alc" data-b="dinner_alcohol">ALCOHOL</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="opt">
+  <div class="opt-head"><span class="opt-tag">C</span><span class="opt-name">2x2 매트릭스</span></div>
+  <div class="opt-desc">
+    끼니가 행, 성격이 열입니다. 네 칸이 한눈에 들어오고 탭 영역이 가장 큽니다.
+    다른 섹션과 생김새가 달라 Routine 탭 안에서 튀어 보일 수 있습니다.
+  </div>
+  <div class="frame">
+    <div class="section-header">MEALS</div>
+    <div class="matrix">
+      <div></div><div class="mx-head">CLEAN</div><div class="mx-head">ALCOHOL</div>
+      <div class="mx-rowlabel">Lunch</div>
+      <div class="mx-cell clean" data-c="lunch_clean">기록</div>
+      <div class="mx-cell alc" data-c="lunch_alcohol">기록</div>
+      <div class="mx-rowlabel">Dinner</div>
+      <div class="mx-cell clean" data-c="dinner_clean">기록</div>
+      <div class="mx-cell alc" data-c="dinner_alcohol">기록</div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>색을 나눈 이유</b><br>
+  클린 식단은 지킨 것이라 다른 항목과 같은 초록 체크입니다. 음주는 지킨 것이 아니라 일어난 일의 기록이라
+  호박색으로 구분했습니다. 음주에 초록 체크가 켜지면 달성한 것처럼 읽힙니다.
+  <div class="legend">
+    <span><i class="sw" style="background:#84cc16"></i> CLEAN — 달성</span>
+    <span><i class="sw" style="background:#f59e0b"></i> ALCOHOL — 기록</span>
+  </div>
+  <br>
+  <b>공통 사항</b><br>
+  셋 다 Firestore에 같은 키 4개(lunch_clean, lunch_alcohol, dinner_clean, dinner_alcohol)로 저장됩니다.
+  나중에 디자인을 바꿔도 기록은 그대로 남습니다. 달성률 분모에는 들어가지 않습니다.
+</div>
+
+<script>
+  document.querySelectorAll('.item[data-a]').forEach(el => {
+    el.addEventListener('click', () => el.classList.toggle('checked'));
+  });
+  document.querySelectorAll('.pill[data-b]').forEach(el => {
+    el.addEventListener('click', () => el.classList.toggle('on'));
+  });
+  document.querySelectorAll('.mx-cell[data-c]').forEach(el => {
+    el.addEventListener('click', () => {
+      el.classList.toggle('on');
+      el.textContent = el.classList.contains('on') ? '기록됨' : '기록';
+    });
+  });
+</script>
+
+</body>
+</html>
