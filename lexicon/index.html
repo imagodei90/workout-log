@@ -115,6 +115,34 @@
   }
   .empty { padding: 34px 14px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
 
+  /* 오늘의 학습 — 목표 · 연속 · 최근 7일 */
+  .today { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 11px; margin-bottom: 14px; }
+  .today .row { display: flex; align-items: baseline; gap: 10px; }
+  .today .cnt { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .today .cnt small { font-size: 12px; font-weight: 400; color: var(--muted); cursor: pointer; border-bottom: 1px dotted var(--muted); }
+  .today .lbl, .today .streak { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+  .today .streak { margin-left: auto; text-align: right; }
+  .today .streak b { color: var(--lime); font-weight: 500; }
+  .today .tbar { height: 4px; background: var(--card2); border-radius: 2px; overflow: hidden; margin: 9px 0 10px; }
+  .today .tbar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .3s; }
+  .today.hit .tbar > i { background: var(--lime); }
+  .today .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .today .week .d { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .today .week .col { width: 100%; height: 26px; display: flex; align-items: flex-end; }
+  .today .week .b { width: 100%; min-height: 2px; border-radius: 2px; background: var(--card2); }
+  .today .week .b.some { background: var(--accent); opacity: 0.55; }
+  .today .week .b.hit { background: var(--lime); }
+  .today .week .w { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--muted); }
+  .today .week .d.now .w { color: var(--text); }
+
+  /* 재생 중인 표현의 뜻 · 예문. 사전 원문 그대로다. */
+  .txt { padding: 2px 14px 13px 51px; background: var(--card2); font-size: 13px; line-height: 1.6; color: #d4d4d8; }
+  .txt .l { padding-left: calc(var(--d, 0) * 14px); margin-top: 3px; overflow-wrap: anywhere; }
+  .txt .l.tr { color: var(--muted); }
+  .txt i { color: var(--text); }
+  .txt b { color: var(--text); font-weight: 600; }
+  .txt .tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); }
+
   /* 학습 상태 */
   .prog { height: 3px; background: var(--card2); border-radius: 2px; overflow: hidden; margin: 14px 0 8px; }
   .prog > i { display: block; height: 100%; width: 0; background: var(--lime); border-radius: 2px; transition: width .3s; }
@@ -196,6 +224,16 @@
 
 <div class="sec"><span class="n">LEXICON AUDIO</span><span class="line"></span><span class="r" id="stat">불러오는 중</span></div>
 
+<div class="today" id="today">
+  <div class="row">
+    <span class="cnt"><span id="tdN">0</span> <small id="tdGoal" title="하루 목표 바꾸기">/ 10</small></span>
+    <span class="lbl">오늘 학습</span>
+    <span class="streak" id="tdStreak"></span>
+  </div>
+  <div class="tbar"><i id="tdBar"></i></div>
+  <div class="week" id="tdWeek"></div>
+</div>
+
 <div class="tools">
   <input class="search" id="q" type="search" placeholder="표현 검색" autocomplete="off" autocorrect="off" spellcheck="false">
   <div class="chips" id="chips"></div>
@@ -208,6 +246,10 @@
   <div class="chips" id="flags">
     <span class="chip" id="cEnrich" style="--c:#38bdf8">ENRICH<span class="ct" id="nEnrich">0</span></span>
     <span class="chip" id="cRetire" style="--c:#84cc16">HIDE RETIRED<span class="ct" id="nRetire">0</span></span>
+  </div>
+  <div class="chips" id="modes">
+    <span class="chip" id="cText" style="--c:#fafafa">뜻 · 예문 표시</span>
+    <span class="chip" id="cRead" style="--c:#38bdf8">읽기 모드 (소리 없이)</span>
   </div>
 </div>
 
@@ -257,9 +299,13 @@ var ALL = [], view = [], shown = PAGE, cur = -1;
 // enrich[slug] / retire[slug] = 표시한 날(epoch day). done 과 같은 꼴로 저장한다.
 var st = { src: 'ALL', q: '', speed: 1, repeat: false,
            skip: true, order: 'unheard', seed: 1, last: null, done: {},
-           enrich: {}, retire: {}, onlyEnrich: false, hideRetired: true };
+           enrich: {}, retire: {}, onlyEnrich: false, hideRetired: true,
+           showText: true, read: false, goal: 10, goalAt: 0, log: {}, hist: {}, auto: 0 };
 try { Object.assign(st, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
 if (!st.enrich) st.enrich = {};
+if (!st.log) st.log = {};
+if (!st.hist) st.hist = {};
+if (!(st.goal > 0)) st.goal = 10;
 if (!st.retire) st.retire = {};
 function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {}
   // localStorage 는 기기마다 따로다. 폰에서 들은 것이 PC 에 안 보이던 이유 — 클라우드로도 밀어준다.
@@ -290,6 +336,95 @@ function toDay(v) {
 
 function $(id) { return document.getElementById(id); }
 var au = $('au');
+
+// ── 오늘의 학습 ─────────────────────────────────────────────
+// done 은 '처음 들은 날' 하나라 다시 들은 날이 남지 않는다. 하루 학습량은 따로 적는다.
+// log[day][slug] 는 최근 며칠만 들고 있고 그 전은 hist[day] = 개수로 접는다 — 표제어
+// 이름을 날마다 쌓으면 동기화 문서가 끝없이 커진다.
+// 날짜는 현지 기준이다. today() 는 UTC 라 한국의 아침 공부가 전날로 넘어간다.
+var LOG_KEEP = 7;
+var READ_SECONDS = 5;          // 읽기 모드에서 이만큼 펼쳐 두면 학습으로 센다
+var WD = ['일', '월', '화', '수', '목', '금', '토'];
+function localDay() {
+  var d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
+function localIso(day) { return new Date(day * 86400000).toISOString().slice(0, 10); }
+function dayCount(day) {
+  var l = st.log[day];
+  return Math.max(l ? Object.keys(l).length : 0, st.hist[day] || 0);
+}
+function compactLog() {
+  var cut = localDay() - LOG_KEEP;
+  for (var k in st.log) {
+    if (+k >= cut) continue;
+    st.hist[k] = Math.max(st.hist[k] || 0, Object.keys(st.log[k]).length);
+    delete st.log[k];
+    (window._lexStale = window._lexStale || {})[k] = 1;   // 원격에서도 지울 날
+  }
+}
+function logStudy(slug) {
+  var d = localDay();
+  var bag = st.log[d] || (st.log[d] = {});
+  if (bag[slug]) return;        // 같은 날 같은 표현은 한 번만 센다
+  bag[slug] = 1;
+  compactLog();
+  save();
+  paintToday();
+}
+function streak() {
+  var d = localDay(), n = 0;
+  if (dayCount(d) >= st.goal) n++;          // 오늘은 아직 못 채웠어도 연속이 끊긴 게 아니다
+  for (var k = d - 1; dayCount(k) >= st.goal; k--) n++;
+  return n;
+}
+function paintToday() {
+  var d = localDay(), n = dayCount(d), g = st.goal;
+  $('tdN').textContent = n.toLocaleString();
+  $('tdGoal').textContent = '/ ' + g;
+  $('tdBar').style.width = Math.min(100, n / g * 100) + '%';
+  $('today').classList.toggle('hit', n >= g);
+  var sk = streak();
+  $('tdStreak').innerHTML = '연속 <b>' + sk + '</b>일' +
+    (st.auto === d ? ' · ROUTINE ✓' : '');
+  var h = '';
+  for (var k = d - 6; k <= d; k++) {
+    var c = dayCount(k);
+    h += '<div class="d' + (k === d ? ' now' : '') + '" title="' + localIso(k) + ' · ' + c + '개">' +
+      '<div class="col"><div class="b' + (c >= g ? ' hit' : (c > 0 ? ' some' : '')) +
+      '" style="height:' + Math.round(Math.min(1, c / g) * 100) + '%"></div></div>' +
+      '<span class="w">' + WD[new Date(k * 86400000).getUTCDay()] + '</span></div>';
+  }
+  $('tdWeek').innerHTML = h;
+  // 목표를 채웠으면 Routine 의 English Vocab 을 대신 체크한다 (동기화 모듈이 붙어 있을 때).
+  if (n >= g && window._lexGoal) window._lexGoal(localIso(d), d);
+}
+$('tdGoal').onclick = function () {
+  var v = parseInt(prompt('하루 목표 (표현 개수)', st.goal), 10);
+  if (!(v >= 1 && v <= 300)) return;
+  st.goal = v; st.goalAt = Date.now();
+  save(); paintToday();
+};
+
+// ── 뜻 · 예문 ───────────────────────────────────────────────
+// text.json 은 사전 원문의 불릿 줄 그대로다. 마크다운 강조만 풀어서 보여 준다.
+var TEXT = {};
+function fmtLine(raw) {
+  var ind = raw.length - raw.replace(/^ +/, '').length;
+  var t = raw.trim().replace(/^[-*]\s+/, '');
+  if (!t) return '';
+  var h = esc(t)
+    .replace(/\[\[[^\]|]*\|([^\]]+)\]\]/g, '$1').replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<b>$1</b>')
+    .replace(/(^|[\s(])_([^_]+)_(?=$|[\s.,;:!?)—-])/g, '$1<i>$2</i>')
+    .replace(/(^|\s)(#[A-Za-z][\w-]*)/g, '$1<span class="tag">$2</span>');
+  return '<div class="l' + (t.charAt(0) === '→' ? ' tr' : '') + '" style="--d:' +
+    Math.min(3, Math.round(ind / 4)) + '">' + h + '</div>';
+}
+function textHtml(slug) {
+  if (!st.showText || !TEXT[slug]) return '';
+  return '<div class="txt">' + TEXT[slug].map(fmtLine).join('') + '</div>';
+}
 
 function mmss(s) {
   s = Math.max(0, Math.round(s || 0));
@@ -401,7 +536,7 @@ function updateStat() {
 function drawHint(slug) {
   if (st.enrich[slug]) return 'ENRICH ' + dstr(st.enrich[slug], true);
   if (st.retire[slug]) return 'RETIRE ' + dstr(st.retire[slug], true) + ' \u00b7 다음 바퀴부터 빠집니다';
-  return '재생 중';
+  return (st.read && au.paused) ? '읽기 모드 · ' + READ_SECONDS + '초 뒤 학습으로 기록' : '재생 중';
 }
 
 // 플래그가 붙은 행에만 MM-DD. 색은 어느 플래그인지 말해 준다.
@@ -434,6 +569,7 @@ function render() {
         '<button class="enrich' + (st.enrich[e.slug] ? ' on' : '') + '" data-f="enrich">ENRICH</button>' +
         '<button class="retire' + (st.retire[e.slug] ? ' on' : '') + '" data-f="retire">RETIRE</button>' +
         '<span class="hint">' + drawHint(e.slug) + '</span></div>';
+      h += textHtml(e.slug);
     }
     return h;
   }).join('');
@@ -458,9 +594,30 @@ $('list').addEventListener('click', function (ev) {
     return;
   }
   for (var i = 0; i < ALL.length; i++) {
-    if (ALL[i].slug === row.dataset.slug) { play(i); return; }
+    if (ALL[i].slug === row.dataset.slug) { if (st.read) { openOnly(i); } else { play(i); } return; }
   }
 });
+
+// 읽기 모드 — 소리 없이 뜻만 펼친다. 플레이어에는 물려 두므로 ▶ 를 누르면 그 표현이 나온다.
+var readTimer = null;
+function openOnly(i) {
+  var e = ALL[i];
+  if (!e) return;
+  au.pause();
+  cur = i;
+  st.last = e.slug; save();
+  $('player').classList.remove('off');
+  $('now').textContent = e.term;
+  $('tm').textContent = '0:00 / ' + mmss(e.seconds);
+  $('bar').style.width = '0%';
+  au.src = AUDIO_BASE + e.file;
+  au.playbackRate = st.speed;
+  render();
+  clearTimeout(readTimer);
+  readTimer = setTimeout(function () {
+    if (st.read && ALL[cur] && ALL[cur].slug === e.slug) logStudy(e.slug);
+  }, READ_SECONDS * 1000);
+}
 
 // 재생
 function play(i) {
@@ -525,12 +682,14 @@ au.addEventListener('timeupdate', function () {
   $('bar').style.width = (d ? (au.currentTime / d) * 100 : 0) + '%';
   $('tm').textContent = mmss(au.currentTime) + ' / ' + mmss(d);
   // 90% 를 넘기면 들은 것으로 친다 — 끝까지 안 듣고 넘겨도 진도가 남는다.
-  if (d && ALL[cur] && au.currentTime / d >= 0.9 && !st.done[ALL[cur].slug]) {
-    markDone(ALL[cur].slug, true);
+  if (d && ALL[cur] && au.currentTime / d >= 0.9) {
+    if (!st.done[ALL[cur].slug]) markDone(ALL[cur].slug, true);
+    logStudy(ALL[cur].slug);      // 다시 들은 것도 오늘 학습이다
   }
 });
 au.addEventListener('ended', function () {
   if (ALL[cur] && !st.done[ALL[cur].slug]) markDone(ALL[cur].slug, true);
+  if (ALL[cur]) logStudy(ALL[cur].slug);
   if (st.repeat) { au.currentTime = 0; au.play().catch(function () {}); return; }
   step(1);   // 기본이 연속 재생 — 운전·산책 중 손대지 않아도 이어진다
 });
@@ -570,6 +729,18 @@ $('sorts').addEventListener('click', function (ev) {
   st.order = c.dataset.o; save(); paintSorts(); applyFilter();
 });
 
+function paintModes() {
+  $('cText').classList.toggle('active', !!st.showText);
+  $('cRead').classList.toggle('active', !!st.read);
+}
+$('modes').addEventListener('click', function (ev) {
+  var c = ev.target.closest('.chip');
+  if (!c) return;
+  if (c.id === 'cText') { st.showText = !st.showText; }
+  else { st.read = !st.read; clearTimeout(readTimer); }
+  save(); paintModes(); render();
+});
+
 // 백업 파일은 사람이 열어볼 수 있어야 한다. 저장은 정수, 파일은 ISO.
 function isoBag(bag) {
   var o = {};
@@ -581,7 +752,8 @@ function isoBag(bag) {
 $('aExport').onclick = function () {
   var blob = new Blob([JSON.stringify({ app: 'lexicon', saved: new Date().toISOString(),
                                         done: st.done, enrich: isoBag(st.enrich),
-                                        retire: isoBag(st.retire) }, null, 1)], { type: 'application/json' });
+                                        retire: isoBag(st.retire),
+                                        goal: st.goal, hist: st.hist, log: st.log }, null, 1)], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'lexicon-progress-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -603,7 +775,12 @@ $('fImport').addEventListener('change', function (ev) {
         var g = d[f] || {};
         for (var k2 in g) { if (!st[f][k2]) { st[f][k2] = toDay(g[k2]); n++; } }
       });
-      save(); paintFlags(); applyFilter();
+      var gh = d.hist || {};
+      for (var kd in gh) { if ((st.hist[kd] || 0) < gh[kd]) st.hist[kd] = gh[kd]; }
+      var gl = d.log || {};
+      for (var kl in gl) { st.log[kl] = Object.assign(st.log[kl] || {}, gl[kl]); }
+      compactLog();
+      save(); paintFlags(); paintToday(); applyFilter();
       alert(n.toLocaleString() + '개를 불러왔습니다. (총 ' + Object.keys(st.done).length.toLocaleString() + '개)');
     } catch (e) { alert('파일을 읽지 못했습니다: ' + e.message); }
   };
@@ -624,6 +801,9 @@ $('bRep').classList.toggle('on', st.repeat);
 $('bSpeed').innerHTML = speedLabel(st.speed);
 paintSorts();
 paintFlags();
+paintModes();
+compactLog();
+paintToday();
 
 fetch(AUDIO_BASE + 'index.json?_=' + Date.now(), { cache: 'no-store' })
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -649,6 +829,12 @@ fetch(AUDIO_BASE + 'index.json?_=' + Date.now(), { cache: 'no-store' })
       ((d.total_seconds || 0) / 3600).toFixed(1) + '시간';
 
     applyFilter();
+
+    // 뜻 · 예문은 따로 받는다 — 1MB 가 넘어서 목록이 뜨는 것을 붙잡으면 안 된다.
+    fetch(AUDIO_BASE + 'text.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (t) { TEXT = t || {}; render(); })
+      .catch(function () {});
 
     // 이어듣기. 마지막에 듣던 것을 이미 다 들었으면 그 다음 안 들은 항목을 물려 둔다.
     // 재생은 누를 때 시작한다 — 브라우저가 자동재생을 막기도 하고, 의도치 않게 소리가 나면 곤란하다.
@@ -721,7 +907,7 @@ fetch(AUDIO_BASE + 'index.json?_=' + Date.now(), { cache: 'no-store' })
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, setPersistence,
          browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc,
+import { getFirestore, doc, onSnapshot, setDoc, updateDoc, deleteField,
          serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -740,6 +926,9 @@ const provider = new GoogleAuthProvider();
 const BAGS = ['done', 'enrich', 'retire'];
 const $s = document.getElementById('aSync');
 let uid = null, unsub = null, timer = null, applying = false, pending = false;
+// 원격에 slug 째로 남아 있지만 이미 개수로 접은 날들. 다음 push 에서 지운다.
+const stale = {};
+let goalBusy = false;
 
 function status(txt) { if ($s) $s.textContent = txt; }
 
@@ -767,6 +956,28 @@ function mergeDown(remote) {
       if (mv == null || rv < mv) { mine[k] = rv; changed = true; }
     }
   }
+  // 하루 학습 기록. log 는 날마다 slug 합집합, hist 는 큰 쪽이 맞다.
+  const st = window.st;
+  const cut = window.localDay() - window.LOG_KEEP;
+  const rl = (remote && remote.log) || {};
+  for (const d in rl) {
+    const rs = rl[d] || {};
+    if (+d < cut) {
+      const n = Object.keys(rs).length;
+      if ((st.hist[d] || 0) < n) { st.hist[d] = n; changed = true; }
+      stale[d] = 1;
+      continue;
+    }
+    const mine = st.log[d] || (st.log[d] = {});
+    for (const k in rs) { if (!mine[k]) { mine[k] = 1; changed = true; } }
+  }
+  const rh = (remote && remote.hist) || {};
+  for (const d in rh) { if ((st.hist[d] || 0) < rh[d]) { st.hist[d] = rh[d]; changed = true; } }
+  // 목표는 나중에 바꾼 쪽을 따른다.
+  if (remote && remote.goal > 0 && (remote.goal_at || 0) > (st.goalAt || 0)) {
+    st.goal = remote.goal; st.goalAt = remote.goal_at; changed = true;
+  }
+  if (remote && (remote.auto || 0) > (st.auto || 0)) { st.auto = remote.auto; changed = true; }
   return changed;
 }
 
@@ -782,6 +993,15 @@ function aheadOfRemote(remote) {
       if (rv == null || mv < rv) return true;
     }
   }
+  const st = window.st;
+  const rl = (remote && remote.log) || {}, rh = (remote && remote.hist) || {};
+  for (const d in st.log) {
+    for (const k in st.log[d]) { if (!(rl[d] && rl[d][k])) return true; }
+  }
+  for (const d in st.hist) { if (st.hist[d] > (rh[d] || 0)) return true; }
+  if ((st.goalAt || 0) > ((remote && remote.goal_at) || 0)) return true;
+  if ((st.auto || 0) > ((remote && remote.auto) || 0)) return true;
+  for (const d in stale) return true;
   return false;
 }
 
@@ -790,7 +1010,18 @@ async function push() {
   try {
     const body = { updated_at: serverTimestamp() };
     for (const b of BAGS) body[b] = window.st[b] || {};
+    const st = window.st;
+    // merge 는 맵에서 빠진 키를 지워 주지 않는다. 개수로 접은 날은 deleteField 로 직접 지운다.
+    const gone = Object.assign({}, stale, window._lexStale || {});
+    const log = Object.assign({}, st.log);
+    for (const d in gone) { if (!st.log[d]) log[d] = deleteField(); }
+    body.log = log;
+    body.hist = st.hist || {};
+    if (st.goalAt) { body.goal = st.goal; body.goal_at = st.goalAt; }
+    if (st.auto) body.auto = st.auto;
     await setDoc(docRef(), body, { merge: true });
+    for (const d in gone) delete stale[d];
+    window._lexStale = {};
     status('동기화 ' + new Date().toTimeString().slice(0, 5));
   } catch (e) {
     status('동기화 실패');
@@ -821,6 +1052,8 @@ function subscribe() {
       if (typeof window.updateStat === 'function') window.updateStat();
       if (typeof window.paintFlags === 'function') window.paintFlags();
     }
+    // 오늘 띠는 매번 다시 그린다 — 로그인 전에 목표를 채웠다면 여기서 Routine 연동이 걸린다.
+    if (typeof window.paintToday === 'function') window.paintToday();
     // 이 기기에만 있던 기록은 올려서 반대쪽에도 보이게 한다.
     if (pending || aheadOfRemote(remote)) { pending = false; push(); }
     else status('동기화 ' + new Date().toTimeString().slice(0, 5));
@@ -829,6 +1062,25 @@ function subscribe() {
     console.warn('lexicon sync listen failed', e);
   });
 }
+
+// 하루 목표를 채우면 Routine 탭의 English Vocab 을 대신 체크한다. 하루에 한 번만 한다 —
+// Routine 에서 도로 푼 것을 여기서 다시 켜면 안 된다. dot path 로 그 키 하나만 쓴다.
+window._lexGoal = async function (iso, dayNum) {
+  if (!uid || goalBusy || (window.st.auto || 0) >= dayNum) return;
+  goalBusy = true;
+  try {
+    const ref = doc(db, 'users', uid, 'routines', iso);
+    await setDoc(ref, {}, { merge: true });       // 그날 문서가 아직 없을 수 있다
+    await updateDoc(ref, { 'items.english_vocab': true, updatedAt: serverTimestamp() });
+    window.st.auto = dayNum;
+    window.save();
+    window.paintToday();
+  } catch (e) {
+    console.warn('lexicon routine link failed', e);
+  } finally {
+    goalBusy = false;
+  }
+};
 
 onAuthStateChanged(auth, (user) => {
   uid = user ? user.uid : null;
