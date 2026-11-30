@@ -30,6 +30,8 @@
     --sec-workout: #FF1A8C;
     --sec-discipline: #a855f7;
     --sec-night: #6366f1;
+    --sec-meals: #f97316;
+    --amber: #f59e0b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
@@ -151,6 +153,7 @@
   .item-dot.workout { background: var(--sec-workout); }
   .item-dot.discipline { background: var(--sec-discipline); }
   .item-dot.night { background: var(--sec-night); }
+  .item-dot.meals { background: var(--sec-meals); }
   .item-label {
     flex: 1; font-size: 14px; color: var(--text);
   }
@@ -186,6 +189,25 @@
     margin-left: 6px; vertical-align: middle;
   }
   .item.bonus .item-label { color: var(--muted); }
+
+  /* Meals: 한 끼니가 한 행이고 성격 토글 두 개가 붙는다. 저장은 다른 항목과
+     같은 불리언 네 개라, 나중에 모양을 바꿔도 기록은 그대로 읽힌다. */
+  .pill-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 4px; border-bottom: 1px solid var(--border);
+  }
+  .pill-row .item-label { flex: 1; }
+  .pills { display: flex; gap: 6px; flex-shrink: 0; }
+  .pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em;
+    padding: 7px 11px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.14s;
+  }
+  .pill:active { transform: scale(0.96); }
+  .pill.on.clean { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+  /* 음주는 지킨 것이 아니라 일어난 일의 기록이라 초록을 쓰지 않는다. */
+  .pill.on.alc { background: var(--amber); border-color: var(--amber); color: #000; font-weight: 600; }
   .item-dropdown {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
     border-radius: 6px; padding: 4px 6px; font-size: 12px;
@@ -483,6 +505,11 @@ const SCHEMA = {
     {id: "golf", label: "Golf", section: "Workout"},
     {id: "tennis", label: "Tennis", section: "Workout"},
     {id: "other_workout", label: "Other", section: "Workout", typeOptions: ["Hiking", "Surfing", "Padel", "Muay Thai", "Futsal"]},
+    // Meals — 달성률에서 빠진다. 음주는 달성이 아니라 기록이다.
+    {id: "lunch_clean",    label: "Lunch",  section: "Meals", pillRow: "Lunch",  pillLabel: "CLEAN",   pillKind: "clean", optionalProgress: true, startDate: "2026-12-01"},
+    {id: "lunch_alcohol",  label: "Lunch",  section: "Meals", pillRow: "Lunch",  pillLabel: "ALCOHOL", pillKind: "alc",   optionalProgress: true, startDate: "2026-12-01"},
+    {id: "dinner_clean",   label: "Dinner", section: "Meals", pillRow: "Dinner", pillLabel: "CLEAN",   pillKind: "clean", optionalProgress: true, startDate: "2026-12-01"},
+    {id: "dinner_alcohol", label: "Dinner", section: "Meals", pillRow: "Dinner", pillLabel: "ALCOHOL", pillKind: "alc",   optionalProgress: true, startDate: "2026-12-01"},
     // Discipline (Supplements grouped here with workout-red dot per user)
     {id: "supplements", label: "Supplements", section: "Discipline", dotColor: "workout"},
     {id: "no_porn", label: "No Porn", section: "Discipline"},
@@ -497,6 +524,7 @@ const SCHEMA = {
     {key: "Morning", label: "Morning"},
     {key: "Focus", label: "Focus"},
     {key: "Workout", label: "Workout"},
+    {key: "Meals", label: "Meals"},
     {key: "Discipline", label: "Discipline"},
     {key: "Night", label: "Night"},
   ],
@@ -506,6 +534,7 @@ const SECTION_DOT_CLASS = {
   Morning: "morning",
   Focus: "focus",
   Workout: "workout",
+  Meals: "meals",
   Discipline: "discipline",
   Night: "night",
 };
@@ -597,7 +626,31 @@ function renderSections() {
     html += `<div class="section-header">${sec.label.toUpperCase()}</div>`;
     // Note: planned_lifts are managed in the dashboard PR tab; not shown here.
     const optionalToday = getOptionalForDate(currentDate);
+
+    // pillRow 가 붙은 항목들은 같은 이름끼리 한 행으로 합친다. 스키마에서는
+    // 여전히 독립된 항목이라 저장·달성률 계산은 손대지 않는다.
+    const pillItems = items.filter(it => it.pillRow);
+    if (pillItems.length) {
+      const groups = [];
+      for (const it of pillItems) {
+        let g = groups.find(x => x.name === it.pillRow);
+        if (!g) groups.push(g = {name: it.pillRow, dot: it.dotColor || SECTION_DOT_CLASS[it.section], list: []});
+        g.list.push(it);
+      }
+      for (const g of groups) {
+        const pills = g.list.map(it =>
+          `<div class="pill ${it.pillKind}${currentChecks[it.id] === true ? ' on' : ''}" data-id="${it.id}"
+             onclick="window.toggleItem('${it.id}')">${it.pillLabel}</div>`).join("");
+        html += `<div class="pill-row">
+          <div class="item-dot ${g.dot}"></div>
+          <div class="item-label">${g.name}</div>
+          <div class="pills">${pills}</div>
+        </div>`;
+      }
+    }
+
     for (const it of items) {
+      if (it.pillRow) continue;   // 위에서 이미 그렸다
       const checked = currentChecks[it.id] === true;
       const dotClass = it.dotColor || SECTION_DOT_CLASS[it.section];
       const noteHtml = it.note ? `<div class="item-note">${it.note}</div>` : "";
@@ -736,6 +789,8 @@ window.toggleItem = async (itemId) => {
   pendingWrites["items." + itemId] = currentChecks[itemId];
   const el = document.querySelector(`.item[data-id="${itemId}"]`);
   if (el) el.classList.toggle("checked", currentChecks[itemId]);
+  const pill = document.querySelector(`.pill[data-id="${itemId}"]`);
+  if (pill) pill.classList.toggle("on", currentChecks[itemId]);
   updateProgress();
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(saveChecks, 400);
