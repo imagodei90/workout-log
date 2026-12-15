@@ -281,6 +281,19 @@
   }
   .heatmap-svg-wrap::-webkit-scrollbar { height: 6px; }
   .heatmap-svg-wrap::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
+  .heatmap-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px;
+  }
+  .heatmap-controls label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .heatmap-controls select {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; font-size: 13px; font-family: inherit;
+  }
+  .heatmap-controls select:focus { outline: none; border-color: var(--accent); }
   .heatmap-legend {
     display: flex; align-items: center; gap: 6px; margin-top: 10px;
     font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
@@ -434,10 +447,28 @@
 
   <!-- Adherence Heatmap -->
   <div class="card heatmap-card">
-    <h2>Adherence Heatmap <span style="color:var(--muted); font-weight:400; font-size:11px; font-family:'JetBrains Mono', monospace; margin-left:6px;" id="heatmap-days">90 days</span></h2>
+    <h2>Adherence Heatmap <span style="color:var(--muted); font-weight:400; font-size:11px; font-family:'JetBrains Mono', monospace; margin-left:6px;" id="heatmap-days"></span></h2>
     <div class="heatmap-meta" id="heatmap-meta">avg adherence: —</div>
+    <div class="heatmap-controls">
+      <label>Period
+        <select id="heat-range">
+          <option value="all">All time</option>
+          <option value="1y">Last 1 year</option>
+          <option value="6m">Last 6 months</option>
+          <option value="3m">Last 3 months</option>
+          <option value="1m">Last 1 month</option>
+        </select>
+      </label>
+      <label>Show
+        <select id="heat-mode">
+          <option value="perfect">100% only</option>
+          <option value="all">All levels</option>
+        </select>
+      </label>
+    </div>
     <div class="heatmap-svg-wrap" id="heatmap-svg-wrap"></div>
     <div class="heatmap-legend">
+      <span id="heatmap-legend-scale" style="display:flex; align-items:center; gap:6px;">
       <span>LESS</span>
       <span class="legend-cell" style="background: rgba(255,255,255,0.04);"></span>
       <span class="legend-cell" style="background: #84cc16; opacity: 0.3;"></span>
@@ -445,6 +476,7 @@
       <span class="legend-cell" style="background: #84cc16; opacity: 0.75;"></span>
       <span class="legend-cell" style="background: #84cc16; opacity: 1;"></span>
       <span>MORE</span>
+      </span>
       <span style="flex:1"></span>
       <span id="heatmap-legend-perfect"></span>
       <span>100%</span>
@@ -1031,56 +1063,21 @@ async function refreshStreakAndHeatmap(rebuild = true) {
   if (!currentUser) return;
   const today = isoToday();
   if (rebuild) {
-    // Load HEATMAP_DAYS worth of past data
-    heatmapCache = {};
-    const promises = [];
-    for (let i = 0; i < HEATMAP_DAYS; i++) {
-      const d = addDays(today, -i);
-      promises.push(
-        getDoc(doc(db, "users", currentUser.uid, "routines", d))
-          .then(snap => {
-            if (snap.exists()) {
-              const items = snap.data().items || {};
-              const { done, total } = computeEffectiveProgress(items, d);
-              heatmapCache[d] = total > 0 ? done / total : 0;
-            }
-          })
-          .catch(() => {})
-      );
-    }
-    await Promise.all(promises);
+    // One query for the whole history: the heatmap defaults to all time, and the
+    // streak walk then needs no further requests.
+    const snap = await getDocs(collection(db, "users", currentUser.uid, "routines"));
+    const cache = {};
+    snap.forEach(d => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.id)) return;
+      const { done, total } = computeEffectiveProgress(d.data().items || {}, d.id);
+      cache[d.id] = total > 0 ? done / total : 0;
+    });
+    heatmapCache = cache;
   }
-  // Draw now. The streak walk below can run far past HEATMAP_DAYS, and the heatmap
-  // used to stay blank until it finished.
   renderHeatmap();
-  // Streak — lazy-fetch beyond heatmap cache so streak can exceed HEATMAP_DAYS
   let streak = 0;
-  for (let i = 0; i < 1000; i++) {  // hard cap
-    const d = addDays(today, -i);
-    let pct = heatmapCache[d];
-    if (pct === undefined) {
-      // Fetch the next 30 days in one round instead of one request per day
-      const batch = [];
-      for (let j = i; j < i + 30; j++) {
-        const dj = addDays(today, -j);
-        if (heatmapCache[dj] !== undefined) continue;
-        batch.push(
-          getDoc(doc(db, "users", currentUser.uid, "routines", dj))
-            .then(snap => {
-              if (snap.exists()) {
-                const items = snap.data().items || {};
-                const { done, total } = computeEffectiveProgress(items, dj);
-                heatmapCache[dj] = total > 0 ? done / total : 0;
-              } else {
-                heatmapCache[dj] = 0;  // no doc = no completion
-              }
-            })
-            .catch(() => {})
-        );
-      }
-      await Promise.all(batch);
-      pct = heatmapCache[d] || 0;
-    }
+  for (let i = 0; i < 5000; i++) {  // hard cap
+    const pct = heatmapCache[addDays(today, -i)] || 0;  // no doc = no completion
     if (pct >= STREAK_THRESHOLD) {
       streak++;
     } else {
@@ -1092,11 +1089,28 @@ async function refreshStreakAndHeatmap(rebuild = true) {
 }
 
 // === Heatmap (workout dashboard style) ===
+const HEAT_RANGE_DAYS = { "1y": 365, "6m": 182, "3m": 90, "1m": 30 };
+for (const [id, key] of [["heat-range", "routineHeatRange"], ["heat-mode", "routineHeatMode"]]) {
+  const el = document.getElementById(id);
+  const saved = localStorage.getItem(key);
+  if (saved && [...el.options].some(o => o.value === saved)) el.value = saved;
+  el.addEventListener("change", () => { localStorage.setItem(key, el.value); renderHeatmap(); });
+}
 function renderHeatmap() {
   const today = isoToday();
   const todayDate = parseDate(today);
   const endDate = todayDate;
-  const startDate = addDaysToDate(endDate, -(HEATMAP_DAYS - 1));
+  const range = document.getElementById("heat-range").value;
+  const perfectOnly = document.getElementById("heat-mode").value === "perfect";
+  let startDate;
+  if (range === "all") {
+    // First day with anything checked
+    const first = Object.keys(heatmapCache).filter(k => heatmapCache[k] > 0).sort()[0];
+    startDate = first ? parseDate(first) : addDaysToDate(endDate, -(HEATMAP_DAYS - 1));
+  } else {
+    startDate = addDaysToDate(endDate, -(HEAT_RANGE_DAYS[range] - 1));
+  }
+  const spanDays = Math.round((endDate - startDate) / 86400000) + 1;
 
   const cell = 15, gap = 3;   // 13 이면 100% 체크가 뭉개진다
   // Find Monday on/before startDate
@@ -1127,8 +1141,11 @@ function renderHeatmap() {
       let fillColor = "rgba(255,255,255,0.04)";
       let opacity = 1;
       if (pct !== undefined && pct > 0) {
-        fillColor = "#84cc16";
-        opacity = 0.3 + 0.7 * Math.min(pct, 1);
+        // "100% only" leaves partial days blank; the numbers above still count them
+        if (!perfectOnly || pct >= 0.999) {
+          fillColor = "#84cc16";
+          opacity = 0.3 + 0.7 * Math.min(pct, 1);
+        }
         totalPct += pct; countDays++;
       } else if (pct === 0) {
         fillColor = "rgba(255,255,255,0.04)";
@@ -1159,7 +1176,11 @@ function renderHeatmap() {
   document.getElementById("heatmap-meta").innerHTML = `avg adherence: <span style="color:var(--accent);">${avgPct}%</span> · perfect: <span style="color:var(--accent);">${perfectDays}</span> days · ${countDays} days logged`;
   document.getElementById("heatmap-legend-perfect").innerHTML =
     `<svg width="11" height="11" style="display:block"><rect width="11" height="11" rx="3" fill="#84cc16"/>${heatCheck(0, 0, 11)}</svg>`;
-  document.getElementById("heatmap-days").textContent = `${HEATMAP_DAYS} days`;
+  document.getElementById("heatmap-days").textContent = `${spanDays} days`;
+  document.getElementById("heatmap-legend-scale").style.display = perfectOnly ? "none" : "flex";
+  // Newest weeks are on the right; start there when the grid overflows
+  const wrap = document.getElementById("heatmap-svg-wrap");
+  wrap.scrollLeft = wrap.scrollWidth;
   bindHeatmapTooltips();
 }
 
