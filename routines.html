@@ -1050,26 +1050,36 @@ async function refreshStreakAndHeatmap(rebuild = true) {
     }
     await Promise.all(promises);
   }
+  // Draw now. The streak walk below can run far past HEATMAP_DAYS, and the heatmap
+  // used to stay blank until it finished.
+  renderHeatmap();
   // Streak — lazy-fetch beyond heatmap cache so streak can exceed HEATMAP_DAYS
   let streak = 0;
   for (let i = 0; i < 1000; i++) {  // hard cap
     const d = addDays(today, -i);
     let pct = heatmapCache[d];
     if (pct === undefined) {
-      // Fetch that date on demand
-      try {
-        const snap = await getDoc(doc(db, "users", currentUser.uid, "routines", d));
-        if (snap.exists()) {
-          const items = snap.data().items || {};
-          const { done, total } = computeEffectiveProgress(items, d);
-          pct = total > 0 ? done / total : 0;
-        } else {
-          pct = 0;  // no doc = no completion
-        }
-        heatmapCache[d] = pct;  // populate cache so next check is instant
-      } catch {
-        pct = 0;
+      // Fetch the next 30 days in one round instead of one request per day
+      const batch = [];
+      for (let j = i; j < i + 30; j++) {
+        const dj = addDays(today, -j);
+        if (heatmapCache[dj] !== undefined) continue;
+        batch.push(
+          getDoc(doc(db, "users", currentUser.uid, "routines", dj))
+            .then(snap => {
+              if (snap.exists()) {
+                const items = snap.data().items || {};
+                const { done, total } = computeEffectiveProgress(items, dj);
+                heatmapCache[dj] = total > 0 ? done / total : 0;
+              } else {
+                heatmapCache[dj] = 0;  // no doc = no completion
+              }
+            })
+            .catch(() => {})
+        );
       }
+      await Promise.all(batch);
+      pct = heatmapCache[d] || 0;
     }
     if (pct >= STREAK_THRESHOLD) {
       streak++;
@@ -1079,7 +1089,6 @@ async function refreshStreakAndHeatmap(rebuild = true) {
     }
   }
   document.getElementById("streak-count").textContent = streak;
-  renderHeatmap();
 }
 
 // === Heatmap (workout dashboard style) ===
