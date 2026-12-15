@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a0a0a">
+<title>100% 달성일 달력 프리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #111; --surface-2: #161616; --border: #1f1f23;
+    --text: #fafafa; --muted: #71717a; --accent: #FF1A8C; --green: #84cc16;
+    --sec-morning: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, "SF Pro Display", "Pretendard", sans-serif;
+    padding: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 60px;
+  }
+  @media (max-width: 480px) { body { padding: 12px; } }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .top { padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .switch { display: flex; gap: 6px; margin-bottom: 10px; }
+  .sw-btn {
+    flex: 1; padding: 10px 6px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; line-height: 1.5;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .sw-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .sw-desc {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 11px 13px; font-size: 12px; color: var(--muted); line-height: 1.65; margin-bottom: 18px;
+  }
+  .sw-desc b { color: var(--text); font-weight: 600; }
+
+  /* ── 아래는 실제 Routine 탭을 흉내 낸 틀 ── */
+  .phone { border: 1px solid var(--border); border-radius: 14px; padding: 14px; position: relative; }
+  .date-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .date-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    width: 38px; height: 38px; border-radius: 8px; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .date-display { flex: 1; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 0; border-radius: 8px; }
+  .date-display span { border-bottom: 1px dashed var(--border); padding-bottom: 2px; }
+  .date-display.tap { cursor: pointer; }
+  .date-display.tap:active { background: var(--surface-2); }
+  .today-btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .label-mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 26px; color: var(--accent); margin-top: 4px; }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .section-header { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.12em; margin: 14px 0 6px; padding-left: 4px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--border); }
+  .item-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sec-morning); }
+  .item-label { flex: 1; font-size: 14px; color: var(--muted); text-decoration: line-through; }
+  .item-check { width: 22px; height: 22px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; color: #000; font-weight: 700; font-size: 12px; }
+  .gap { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #3f3f46; padding: 14px 0 6px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .heat { height: 46px; border-radius: 6px; background: repeating-linear-gradient(90deg, rgba(132,204,22,.5) 0 10px, transparent 10px 13px), var(--surface-2); opacity: .5; }
+
+  /* ── 주간 띠 (A) ── */
+  .wk { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wk-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .wk-head .r { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .wk-head .r b { color: var(--green); font-weight: 500; }
+  .wk-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+
+  /* ── 달력 공통 ── */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head .m { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .cal-head .n { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .cal-head .n b { color: var(--green); font-weight: 500; }
+  .cal-head button { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); width: 30px; height: 30px; border-radius: 7px; font-size: 12px; cursor: pointer; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); padding-bottom: 2px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0; }
+  .cell .num { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); }
+  .cell .mark {
+    width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: transparent;
+  }
+  .cell.full .mark { background: var(--green); border-color: var(--green); color: #000; }
+  .cell.part .mark { border-color: rgba(132,204,22,.55); }
+  .cell.part .mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(132,204,22,.7); }
+  .cell.low .mark::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #3f3f46; }
+  .cell.future { opacity: .3; }
+  .cell.today .num { color: var(--accent); }
+  .cell.today .mark { box-shadow: 0 0 0 2px rgba(255,26,140,.55); }
+  .cell.blank { visibility: hidden; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .lg { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 8px; color: #000; font-weight: 700; }
+  .lg.f { background: var(--green); border-color: var(--green); }
+  .lg.p { border-color: rgba(132,204,22,.55); }
+
+  /* ── 팝오버 (C) ── */
+  .pop { position: absolute; left: 14px; right: 14px; top: 62px; z-index: 5; background: #0f0f11; border: 1px solid #2a2a30; border-radius: 12px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.7); }
+  .hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); text-align: center; margin: -4px 0 10px; }
+
+  .foot { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 22px; }
+  .foot b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>100% 달성일 달력 프리뷰</h1>
+  <div class="sub">달성률 100%인 날에 체크가 찍히는 달력. 놓을 자리와 형태 세 가지입니다.<br>표시된 기록은 예시용 가상 데이터입니다.</div>
+</div>
+
+<div class="switch">
+  <div class="sw-btn on" data-p="A">A<br>주간 띠 + 펼침</div>
+  <div class="sw-btn" data-p="B">B<br>하단 월 달력</div>
+  <div class="sw-btn" data-p="C">C<br>날짜 탭 달력</div>
+</div>
+<div class="sw-desc" id="desc"></div>
+
+<div class="phone" id="phone"></div>
+
+<div class="foot">
+  <b>표시 규칙 (세 안 공통)</b><br>
+  100% 달성일만 초록 체크가 찍힙니다. 70% 이상은 초록 점, 그 미만은 회색 점, 기록이 없는 날은 빈 원입니다.
+  오늘은 분홍 테두리. 날짜 칸을 누르면 그 날의 루틴으로 이동합니다.
+  달성률 계산은 지금 PROGRESS에 쓰는 것과 같은 식이라, 제외 항목(Meals, Lock Up 등)은 영향을 주지 않습니다.
+</div>
+
+<script>
+// 예시 데이터 — 고정 시드라 열 때마다 같은 그림이 나온다
+const TODAY = new Date(2026, 11, 16);
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+let seed = 7; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+const PCT = {};
+for (let i = 0; i < 150; i++) {
+  const d = new Date(TODAY); d.setDate(d.getDate() - i);
+  const r = rnd();
+  PCT[iso(d)] = r < 0.42 ? 1 : (r < 0.86 ? 0.7 + rnd() * 0.28 : (r < 0.96 ? 0.3 + rnd() * 0.35 : undefined));
+}
+PCT[iso(TODAY)] = 1;
+
+function cls(d) {
+  if (d > TODAY) return 'future';
+  const p = PCT[iso(d)];
+  let c = p === undefined ? '' : (p >= 1 ? 'full' : (p >= 0.7 ? 'part' : 'low'));
+  if (iso(d) === iso(TODAY)) c += ' today';
+  return c;
+}
+function cell(d) {
+  return `<div class="cell ${cls(d)}"><span class="num">${d.getDate()}</span><div class="mark">✓</div></div>`;
+}
+const DOW = ['월', '화', '수', '목', '금', '토', '일'];
+let viewY = 2026, viewM = 11;
+
+function monthHtml() {
+  const first = new Date(viewY, viewM, 1);
+  const lead = (first.getDay() + 6) % 7;                 // 월요일 시작
+  const days = new Date(viewY, viewM + 1, 0).getDate();
+  let full = 0, cells = '';
+  for (let i = 0; i < lead; i++) cells += '<div class="cell blank"><span class="num">0</span><div class="mark"></div></div>';
+  for (let n = 1; n <= days; n++) {
+    const d = new Date(viewY, viewM, n);
+    if (d <= TODAY && PCT[iso(d)] >= 1) full++;
+    cells += cell(d);
+  }
+  return `<div class="cal-head">
+      <button data-mv="-1">◀</button>
+      <div style="text-align:center"><div class="m">${viewY}-${String(viewM + 1).padStart(2, '0')}</div>
+      <div class="n">100% 달성 <b>${full}</b>일</div></div>
+      <button data-mv="1">▶</button>
+    </div>
+    <div class="cal-grid">${DOW.map(x => `<div class="dow">${x}</div>`).join('')}${cells}</div>
+    <div class="legend">
+      <span><i class="lg f">✓</i>100%</span><span><i class="lg p"></i>70% 이상</span><span><i class="lg"></i>기록 없음</span>
+    </div>`;
+}
+function weekHtml() {
+  const mon = new Date(TODAY); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  let full = 0, cells = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    if (d <= TODAY && PCT[iso(d)] >= 1) full++;
+    cells += cell(d);
+  }
+  return { cells, full };
+}
+
+const DESC = {
+  A: '<b>A — 주간 띠 + 펼침</b><br>PROGRESS · STREAK 바로 아래에 이번 주 7일이 한 줄로 항상 보입니다. 띠를 누르면 월 달력으로 펼쳐지고 다시 누르면 접힙니다. 매일 여는 화면에서 체크리스트를 40px 정도만 밀어내면서, 달성 표시는 스크롤 없이 보입니다. <b>띠를 눌러 보세요.</b>',
+  B: '<b>B — 하단 월 달력 카드</b><br>맨 아래 Adherence Heatmap 위에 월 달력 카드를 상시 펼쳐 둡니다. 위쪽 체크리스트는 지금과 똑같고, 기록을 돌아보는 요소(달력·히트맵)가 아래에 모입니다. 대신 매번 끝까지 스크롤해야 보입니다.',
+  C: '<b>C — 날짜를 누르면 뜨는 달력</b><br>화면에 새로 차지하는 자리가 없습니다. 상단 날짜를 누르면 지금의 기본 날짜 선택창 대신 이 달력이 뜨고, 체크를 보면서 날짜를 골라 이동합니다. 평소에는 보이지 않으니 달성 표시를 일부러 열어야 합니다. <b>날짜를 눌러 보세요.</b>',
+};
+
+let mode = 'A', open = false;
+function render() {
+  const wk = weekHtml();
+  const nav = `<div class="date-nav"><div class="date-btn">◀</div>
+      <div class="date-display${mode === 'C' ? ' tap' : ''}" id="dd"><span>2026-12-16 (Wed)</span></div>
+      <div class="date-btn">▶</div><div class="today-btn">TODAY</div></div>`;
+  const stats = `<div class="stats-row">
+      <div class="stat-card"><div class="label-mono">PROGRESS</div><div class="stat-value">100%</div><div class="stat-label">16 / 16</div></div>
+      <div class="stat-card"><div class="label-mono">STREAK</div><div class="stat-value">212</div><div class="stat-label">consecutive days (≥70%)</div></div></div>`;
+  const list = `<div class="section-header">MORNING</div>` +
+    ['Wake Up', 'Meditation', 'Gratitude'].map(x => `<div class="item"><div class="item-dot"></div><div class="item-label">${x}</div><div class="item-check">✓</div></div>`).join('') +
+    `<div class="gap">· · · 나머지 항목 · · ·</div>`;
+  const heat = `<div class="card"><h2>Adherence Heatmap</h2><div class="heat"></div></div>`;
+
+  let h = nav;
+  if (mode === 'C' && open) h += `<div class="pop" id="pop"><div class="hint">날짜를 누르면 그 날로 이동</div>${monthHtml()}</div>`;
+  h += stats;
+  if (mode === 'A') {
+    h += `<div class="wk" id="wk"><div class="wk-head"><span class="label-mono">${open ? 'PERFECT DAYS' : 'THIS WEEK'}</span>
+        <span class="r">${open ? '접기 ▴' : `100% <b>${wk.full}</b>일 · 펼치기 ▾`}</span></div>
+        ${open ? monthHtml() : `<div class="wk-row">${wk.cells}</div>`}</div>`;
+  }
+  h += list;
+  if (mode === 'B') h += `<div class="card"><h2>Perfect Days</h2>${monthHtml()}</div>`;
+  h += heat;
+  document.getElementById('phone').innerHTML = h;
+  document.getElementById('desc').innerHTML = DESC[mode];
+
+  document.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    viewM += +b.dataset.mv;
+    if (viewM < 0) { viewM = 11; viewY--; }
+    if (viewM > 11) { viewM = 0; viewY++; }
+    render();
+  }));
+  const wkEl = document.getElementById('wk');
+  if (wkEl) wkEl.addEventListener('click', () => { open = !open; render(); });
+  const dd = document.getElementById('dd');
+  if (mode === 'C') dd.addEventListener('click', () => { open = !open; render(); });
+}
+document.querySelectorAll('.sw-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.sw-btn').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  mode = b.dataset.p; open = false; viewY = 2026; viewM = 11;
+  render();
+}));
+render();
+</script>
+</body>
+</html>
