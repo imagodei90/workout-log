@@ -459,7 +459,7 @@
           <option value="1m">Last 1 month</option>
         </select>
       </label>
-      <label>Show
+      <label>Filter
         <select id="heat-mode">
           <option value="perfect">100% only</option>
           <option value="all">All levels</option>
@@ -1181,6 +1181,10 @@ function renderHeatmap() {
   document.getElementById("heatmap-legend-perfect").innerHTML =
     `<svg width="11" height="11" style="display:block"><rect width="11" height="11" rx="3" fill="#84cc16"/>${heatCheck(0, 0, 11)}</svg>`;
   document.getElementById("heatmap-days").textContent = `${spanDays} days`;
+  // Day counts for the chosen period, shown in the filter options
+  const modeSel = document.getElementById("heat-mode");
+  modeSel.options[0].textContent = `100% only (${perfectDays})`;
+  modeSel.options[1].textContent = `All levels (${countDays})`;
   document.getElementById("heatmap-legend-scale").style.display = perfectOnly ? "none" : "flex";
   // Newest weeks are on the right; start there when the grid overflows
   const wrap = document.getElementById("heatmap-svg-wrap");
