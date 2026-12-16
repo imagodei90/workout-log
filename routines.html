@@ -466,7 +466,10 @@
         </select>
       </label>
     </div>
-    <div class="heatmap-svg-wrap" id="heatmap-svg-wrap"></div>
+    <div style="display:flex;">
+      <div id="heatmap-wd" style="flex:none;"></div>
+      <div class="heatmap-svg-wrap" id="heatmap-svg-wrap" style="flex:1; min-width:0;"></div>
+    </div>
     <div class="heatmap-legend">
       <span id="heatmap-legend-scale" style="display:flex; align-items:center; gap:6px;">
       <span>LESS</span>
@@ -1117,7 +1120,7 @@ function renderHeatmap() {
   let s = new Date(startDate);
   while (s.getDay() !== 1) s = addDaysToDate(s, -1);
   const cols = Math.ceil(((endDate - s) / 86400000 + 1) / 7);
-  const labelW = 18;
+  const labelW = 0;   // weekday letters live in their own column so they stay put while the grid scrolls
   const w = labelW + cols * (cell + gap);
   const h = 7 * (cell + gap) + 20;
 
@@ -1170,7 +1173,8 @@ function renderHeatmap() {
       lastMonth = cur.getMonth();
     }
   }
-  const svg = `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${wdayLabels}${monthLabels.join("")}${rects.join("")}</svg>`;
+  const svg = `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${monthLabels.join("")}${rects.join("")}</svg>`;
+  document.getElementById("heatmap-wd").innerHTML = `<svg width="18" height="${h}" xmlns="http://www.w3.org/2000/svg" style="display:block">${wdayLabels}</svg>`;
   document.getElementById("heatmap-svg-wrap").innerHTML = svg;
   const avgPct = countDays > 0 ? Math.round((totalPct / countDays) * 100) : 0;
   document.getElementById("heatmap-meta").innerHTML = `avg adherence: <span style="color:var(--accent);">${avgPct}%</span> · perfect: <span style="color:var(--accent);">${perfectDays}</span> days · ${countDays} days logged`;
