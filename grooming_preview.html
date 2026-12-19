@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a0a0a">
+<title>Weekend Grooming 프리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #111; --surface-2: #161616; --border: #1f1f23;
+    --text: #fafafa; --muted: #71717a; --accent: #FF1A8C;
+    --green: #84cc16;
+    --sec-discipline: #a855f7; --sec-night: #6366f1; --sec-groom: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, "SF Pro Display", "Pretendard", sans-serif;
+    padding: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 60px;
+  }
+  @media (max-width: 480px) { body { padding: 12px; } }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .top { padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+
+  .switch { display: flex; gap: 6px; margin-bottom: 10px; }
+  .sw-btn {
+    flex: 1; padding: 10px 6px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .sw-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .sw-desc {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 11px 13px; font-size: 12px; color: var(--muted); line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  .sw-desc b { color: var(--text); font-weight: 600; }
+
+  .datebar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted);
+    padding: 4px 4px 10px;
+  }
+  .datebar b { color: var(--text); font-weight: 500; }
+
+  .section-header {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.12em; margin: 16px 0 6px; padding-left: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-header.hl { color: var(--sec-groom); }
+  .badge {
+    font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 4px;
+    background: rgba(20,184,166,0.12); color: var(--sec-groom);
+  }
+  .count { margin-left: auto; color: var(--muted); letter-spacing: 0.04em; }
+  .count b { color: var(--sec-groom); font-weight: 500; }
+
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border);
+    user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  }
+  .item.dim { opacity: 0.45; cursor: default; }
+  .item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .d-discipline { background: var(--sec-discipline); }
+  .d-night { background: var(--sec-night); }
+  .d-groom { background: var(--sec-groom); }
+  .item-body { flex: 1; min-width: 0; }
+  .item-label { font-size: 14px; color: var(--text); }
+  .item-note { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .item-check {
+    width: 22px; height: 22px; border: 1.5px solid var(--border); border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .item.on .item-check { background: var(--sec-groom); border-color: var(--sec-groom); }
+  .item.on .item-check::after {
+    content: ""; width: 6px; height: 10px; border: solid #0a0a0a; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+  .item.on .item-label { color: var(--muted); }
+
+  /* B: chip grid */
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 0 8px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px;
+    padding: 9px 10px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .chip .t { font-size: 13px; color: var(--text); }
+  .chip .n { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .chip.on { border-color: var(--sec-groom); background: rgba(20,184,166,0.14); }
+  .chip.on .t { color: var(--sec-groom); }
+
+  /* C: weekly tracker */
+  .wk-row {
+    display: grid; grid-template-columns: 1fr 34px 34px; align-items: center; gap: 6px;
+    padding: 10px 4px; border-bottom: 1px solid var(--border);
+  }
+  .wk-head {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.08em; padding: 0 4px 4px; border-bottom: 1px solid var(--border);
+  }
+  .wk-head span { text-align: center; }
+  .wk-head span.today { color: var(--sec-groom); }
+  .ago { font-size: 10px; font-family: 'JetBrains Mono', monospace; margin-top: 2px; color: var(--muted); }
+  .ago.due { color: #f59e0b; }
+  .dbox {
+    width: 26px; height: 26px; margin: 0 auto; border-radius: 6px; cursor: pointer;
+    border: 1.5px solid var(--border); -webkit-tap-highlight-color: transparent;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dbox.on { background: var(--sec-groom); border-color: var(--sec-groom); }
+  .dbox.on::after {
+    content: ""; width: 5px; height: 9px; border: solid #0a0a0a; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+  .dbox.past { cursor: default; }
+
+  .note {
+    margin-top: 22px; font-size: 12px; color: var(--muted); line-height: 1.7;
+    border-top: 1px solid var(--border); padding-top: 14px;
+  }
+  .note b { color: var(--text); font-weight: 600; }
+  .note ul { padding-left: 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Weekend Grooming — 디자인 프리뷰</h1>
+  <p class="sub">항목은 Weekly System 노트의 Style and Hygiene Review (1)~(8) + Down Perm · Gray Dye · Detail Check. 탭해서 체크해 볼 수 있습니다 (저장 안 됨).</p>
+</div>
+
+<div class="switch">
+  <div class="sw-btn on" data-v="A">A · 섹션</div>
+  <div class="sw-btn" data-v="B">B · 칩 그리드</div>
+  <div class="sw-btn" data-v="C">C · 주간 트래커</div>
+</div>
+<div class="sw-desc" id="desc"></div>
+
+<div class="datebar"><span>‹</span><b id="dlabel">2026-12-19 · SAT</b><span>›</span></div>
+
+<!-- context: last rows of Discipline / Night -->
+<div class="section-header">DISCIPLINE</div>
+<div class="item dim"><span class="item-dot d-discipline"></span><div class="item-body"><div class="item-label">No Smoking</div></div><span class="item-check"></span></div>
+
+<div id="view-A"></div>
+<div id="view-B" hidden></div>
+<div id="view-C" hidden></div>
+
+<div class="section-header">NIGHT</div>
+<div class="item dim"><span class="item-dot d-night"></span><div class="item-body"><div class="item-label">Daily Journaling</div></div><span class="item-check"></span></div>
+<div class="item dim"><span class="item-dot d-night"></span><div class="item-body"><div class="item-label">Teeth Whitening</div></div><span class="item-check"></span></div>
+
+<div class="note">
+  <b>공통</b>
+  <ul>
+    <li>토·일에만 보이고, 평일 화면에는 나오지 않음</li>
+    <li>달성률 % 계산에서 제외 (Lock Up · Meals 와 같은 방식)</li>
+    <li>위치는 Discipline 과 Night 사이 — 샤워·스킨케어 흐름상 Night 직전</li>
+    <li>색은 기존 섹션과 겹치지 않는 teal(#14b8a6)</li>
+  </ul>
+</div>
+
+<script>
+const ITEMS = [
+  ["cleanse",  "Double Cleanse",      "oil → low-pH foam"],
+  ["scrub",    "Scrub & Moisturize",  "face · body"],
+  ["pore",     "Pore Cleansing",      "nose · chin, ≤10 min"],
+  ["nosepack", "Nose Pack",           ""],
+  ["clay",     "Clay Mask",           ""],
+  ["waxing",   "Waxing / Trimming",   "hands · arms · underarms · legs"],
+  ["modeling", "Modeling Pack",       ""],
+  ["downperm", "Down Perm",           ""],
+  ["dye",      "Gray Coverage",       "hair dye"],
+  ["detail",   "Detail Check",        "nails · nose hair · brows · body hair"],
+];
+// 가짜 '마지막으로 한 날' (C 전용)
+const AGO = {cleanse:7, scrub:7, pore:14, nosepack:7, clay:14, waxing:21, modeling:28, downperm:35, dye:42, detail:7};
+const DUE = {pore:14, clay:14, waxing:21, modeling:28, downperm:28, dye:28};
+const on = new Set(["cleanse", "detail"]);
+const sunOn = new Set();
+
+const DESC = {
+  A: "<b>기존 체크 행 그대로.</b> 주말에만 GROOMING 섹션이 생기고 항목마다 한 줄. 가장 익숙하고 메모(사용 부위·제품)를 같이 보여 주기 좋음. 대신 10줄이라 스크롤이 길어짐.",
+  B: "<b>Meals 알약 버튼처럼 2열 칩.</b> 10개가 5줄에 들어가 화면을 적게 차지함. 한눈에 '이번 주말 뭘 했나'가 보임. 메모는 칩 아래 작은 글씨로.",
+  C: "<b>토·일을 한 표로.</b> 같은 표가 토요일·일요일 화면 모두에 나오고, 열은 SAT / SUN. 항목마다 '마지막으로 한 지 N일'을 표시하고 주기가 지난 항목은 주황색. Waxing·Down Perm처럼 매주가 아닌 항목 관리에 유리. 구현이 가장 복잡함.",
+};
+
+function header() {
+  const n = on.size;
+  return `<div class="section-header hl">GROOMING <span class="badge">WEEKEND</span><span class="count"><b>${n}</b> / ${ITEMS.length}</span></div>`;
+}
+function renderA() {
+  document.getElementById("view-A").innerHTML = header() + ITEMS.map(([id, l, n]) =>
+    `<div class="item ${on.has(id) ? "on" : ""}" data-id="${id}"><span class="item-dot d-groom"></span><div class="item-body"><div class="item-label">${l}</div>${n ? `<div class="item-note">${n}</div>` : ""}</div><span class="item-check"></span></div>`
+  ).join("");
+}
+function renderB() {
+  document.getElementById("view-B").innerHTML = header() + `<div class="chips">` + ITEMS.map(([id, l, n]) =>
+    `<div class="chip ${on.has(id) ? "on" : ""}" data-id="${id}"><div class="t">${l}</div>${n ? `<div class="n">${n}</div>` : ""}</div>`
+  ).join("") + `</div>`;
+}
+function renderC() {
+  const done = new Set([...on, ...sunOn]).size;
+  let h = `<div class="section-header hl">GROOMING <span class="badge">THIS WEEKEND</span><span class="count"><b>${done}</b> / ${ITEMS.length}</span></div>`;
+  h += `<div class="wk-row wk-head"><span style="text-align:left">ITEM</span><span class="today">SAT</span><span>SUN</span></div>`;
+  h += ITEMS.map(([id, l]) => {
+    const did = on.has(id) || sunOn.has(id);
+    const ago = did ? "today" : `${AGO[id]}d ago`;
+    const due = !did && DUE[id] && AGO[id] >= DUE[id];
+    return `<div class="wk-row"><div><div class="item-label">${l}</div><div class="ago ${due ? "due" : ""}">${ago}${due ? " · due" : ""}</div></div>
+      <div class="dbox ${on.has(id) ? "on" : ""}" data-id="${id}" data-d="sat"></div>
+      <div class="dbox ${sunOn.has(id) ? "on" : ""}" data-id="${id}" data-d="sun"></div></div>`;
+  }).join("");
+  document.getElementById("view-C").innerHTML = h;
+}
+function renderAll() { renderA(); renderB(); renderC(); }
+
+document.body.addEventListener("click", (e) => {
+  const sw = e.target.closest(".sw-btn");
+  if (sw) {
+    document.querySelectorAll(".sw-btn").forEach(b => b.classList.toggle("on", b === sw));
+    ["A","B","C"].forEach(v => document.getElementById("view-" + v).hidden = v !== sw.dataset.v);
+    document.getElementById("desc").innerHTML = DESC[sw.dataset.v];
+    return;
+  }
+  const t = e.target.closest("[data-id]");
+  if (!t || t.classList.contains("dim")) return;
+  const set = t.dataset.d === "sun" ? sunOn : on;
+  set.has(t.dataset.id) ? set.delete(t.dataset.id) : set.add(t.dataset.id);
+  renderAll();
+});
+document.getElementById("desc").innerHTML = DESC.A;
+renderAll();
+</script>
+</body>
+</html>
