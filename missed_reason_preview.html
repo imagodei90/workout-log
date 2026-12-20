@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a0a0a">
+<title>Missed Reason — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #111; --surface-2: #161616; --border: #1f1f23;
+    --text: #fafafa; --muted: #71717a; --accent: #FF1A8C; --amber: #f59e0b;
+    --sec-morning: #fbbf24; --sec-focus: #06b6d4; --sec-workout: #FF1A8C;
+    --sec-discipline: #a855f7; --sec-night: #6366f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, "SF Pro Display", sans-serif;
+    padding: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 60px;
+  }
+  @media (max-width: 480px) { body { padding: 12px; } }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .top { padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+
+  .switch { display: flex; gap: 6px; margin-bottom: 10px; }
+  .sw-btn {
+    flex: 1; padding: 10px 6px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; text-align: center; user-select: none;
+  }
+  .sw-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .sw-desc {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 11px 13px; font-size: 12px; color: var(--muted); line-height: 1.65; margin-bottom: 16px;
+  }
+  .sw-desc b { color: var(--text); font-weight: 600; }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .label-mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; margin-top: 2px; }
+  .bar { background: var(--surface-2); height: 6px; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; background: var(--accent); height: 100%; border-radius: 3px; transition: width .3s; }
+
+  /* reason card */
+  .why {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--amber);
+    border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
+  .why-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .why-head .t { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--amber); }
+  .why-head .m { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .missed { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+  .missed b { color: var(--text); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip.on { border-color: var(--amber); color: var(--amber); background: rgba(245,158,11,0.1); }
+  textarea, .one-line {
+    width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 13px; resize: none;
+  }
+  textarea:focus, .one-line:focus { outline: none; border-color: var(--amber); }
+  .saved { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 6px; text-align: right; }
+
+  .section-header {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.12em; margin: 16px 0 6px; padding-left: 4px;
+  }
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+  }
+  .item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-label { font-size: 14px; }
+  .item.on .item-label { color: var(--muted); }
+  .item-check {
+    width: 22px; height: 22px; border: 1.5px solid var(--border); border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .item.on .item-check { background: var(--accent); border-color: var(--accent); }
+  .item.on .item-check::after {
+    content: ""; width: 6px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+  .why-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: 6px; padding: 3px 7px; cursor: pointer;
+  }
+  .why-btn.has { color: var(--amber); border-style: solid; border-color: rgba(245,158,11,0.5); }
+  .item-reason { font-size: 11px; color: var(--amber); margin-top: 3px; }
+  .inline-edit { padding: 0 4px 10px 24px; border-bottom: 1px solid var(--border); }
+
+  .tooltip-demo {
+    margin-top: 22px; border-top: 1px solid var(--border); padding-top: 14px;
+  }
+  .tt {
+    display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: 'JetBrains Mono', monospace; max-width: 260px;
+  }
+  .tt .d { color: var(--muted); font-size: 10px; margin-bottom: 4px; }
+  .tt .p { color: var(--accent); font-size: 13px; }
+  .tt .l { color: var(--text); font-size: 10px; margin-top: 2px; }
+  .tt .r { color: var(--amber); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 12px; }
+  .note ul { padding-left: 16px; }
+  .note b { color: var(--text); font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Missed Reason — Preview</h1>
+  <p class="sub">A place to write why the day did not reach 100%. Tap items to change progress; the reason field appears only while the day is under 100%. Nothing is saved.</p>
+</div>
+
+<div class="switch">
+  <div class="sw-btn on" data-v="A">A · Card</div>
+  <div class="sw-btn" data-v="B">B · Per item</div>
+  <div class="sw-btn" data-v="C">C · End of day</div>
+</div>
+<div class="sw-desc" id="desc"></div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="label-mono">PROGRESS</div>
+    <div class="stat-value" id="pct">0%</div>
+    <div class="stat-label" id="cnt">0 / 0</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <div class="stat-card">
+    <div class="label-mono">STREAK</div>
+    <div class="stat-value">12</div>
+    <div class="stat-label">consecutive days (≥70%)</div>
+  </div>
+</div>
+
+<div id="slotTop"></div>
+<div id="list"></div>
+<div id="slotBottom"></div>
+
+<div class="tooltip-demo">
+  <div class="label-mono" style="margin-bottom:8px">HEATMAP TOOLTIP (all options)</div>
+  <div class="tt" id="tt"></div>
+  <div class="note">
+    <ul>
+      <li>The reason is stored with that day's record, so it also shows when you hover or tap the day in the Adherence Heatmap.</li>
+      <li>Reason tags are fixed choices so they can be counted later (for example, how many misses came from late nights). The text is free.</li>
+      <li>On a 100% day the field hides; anything written earlier stays saved.</li>
+      <li>Tag list is a draft — tell me what to add or remove.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const SEC = {Morning:"--sec-morning", Focus:"--sec-focus", Workout:"--sec-workout", Discipline:"--sec-discipline", Night:"--sec-night"};
+const ITEMS = [
+  ["wake_up","Wake Up","Morning"],["morning_briefing","Morning Briefing","Morning"],
+  ["reading","Reading","Focus"],["english_vocab","English Vocab","Focus"],
+  ["lift","Lift","Workout"],["run","Run","Workout"],
+  ["supplements","Supplements","Discipline"],["no_smoking","No Smoking","Discipline"],
+  ["journaling","Daily Journaling","Night"],["gratitude","Gratitude","Night"],
+];
+const on = new Set(["wake_up","morning_briefing","english_vocab","lift","supplements","no_smoking","gratitude"]);
+const TAGS = ["Late night","Company dinner","Drinking","Overtime","Travel","Sick","Low energy","Forgot","Chose to skip"];
+const tags = new Set(["Company dinner"]);
+let text = "Team dinner ran until 11pm, no time for reading or journaling.";
+const itemReason = { reading: "dinner ran late", journaling: "" };
+let mode = "A", editing = null;
+
+const DESC = {
+  A: "<b>Card right under PROGRESS.</b> Appears only while the day is under 100%. Lists the unchecked items automatically, then tags + one free-text box. Easiest to see; costs some space at the top on missed days.",
+  B: "<b>A small 'why?' tag on each unchecked item.</b> Tap it to write a one-line reason for that item only. Most precise, but more taps, and no single place to read the day's story.",
+  C: "<b>Same card as A, placed at the very bottom after Night.</b> Fits the end-of-day flow (fill it in while journaling). Out of the way during the day, but easy to forget because it is below the fold.",
+};
+
+function card() {
+  const missed = ITEMS.filter(i => !on.has(i[0])).map(i => i[1]);
+  return `<div class="why">
+    <div class="why-head"><span class="t">WHY NOT 100%</span><span class="m">${missed.length} missed</span></div>
+    <div class="missed">Missed: <b>${missed.join(" · ")}</b></div>
+    <div class="chips">${TAGS.map(t => `<span class="chip ${tags.has(t) ? "on" : ""}" data-tag="${t}">${t}</span>`).join("")}</div>
+    <textarea rows="2" id="why-text" placeholder="What got in the way?">${text}</textarea>
+    <div class="saved">saved · 22:41</div>
+  </div>`;
+}
+
+function render() {
+  const total = ITEMS.length, done = ITEMS.filter(i => on.has(i[0])).length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("cnt").textContent = `${done} / ${total}`;
+  document.getElementById("bar").style.width = pct + "%";
+  const under = done < total;
+
+  document.getElementById("slotTop").innerHTML = (mode === "A" && under) ? card() : "";
+  document.getElementById("slotBottom").innerHTML = (mode === "C" && under) ? `<div class="section-header" style="color:var(--amber)">DAY REVIEW</div>` + card() : "";
+
+  let h = "", last = "";
+  for (const [id, label, sec] of ITEMS) {
+    if (sec !== last) { h += `<div class="section-header">${sec.toUpperCase()}</div>`; last = sec; }
+    const isOn = on.has(id);
+    const r = itemReason[id];
+    const whyBtn = (mode === "B" && !isOn) ? `<span class="why-btn ${r ? "has" : ""}" data-why="${id}">${r ? "edit" : "why?"}</span>` : "";
+    const reasonLine = (mode === "B" && !isOn && r) ? `<div class="item-reason">${r}</div>` : "";
+    h += `<div class="item ${isOn ? "on" : ""}" data-id="${id}">
+      <span class="item-dot" style="background:var(${SEC[sec]})"></span>
+      <div class="item-body"><div class="item-label">${label}</div>${reasonLine}</div>${whyBtn}<span class="item-check"></span></div>`;
+    if (mode === "B" && editing === id && !isOn) {
+      h += `<div class="inline-edit"><input class="one-line" id="inline-${id}" value="${r || ""}" placeholder="Why was ${label} missed?"></div>`;
+    }
+  }
+  document.getElementById("list").innerHTML = h;
+  if (editing) { const el = document.getElementById("inline-" + editing); if (el) el.focus(); }
+
+  // tooltip
+  let rline;
+  if (!under) rline = "";
+  else if (mode === "B") rline = ITEMS.filter(i => !on.has(i[0]) && itemReason[i[0]]).map(i => `${i[1]}: ${itemReason[i[0]]}`).join("<br>");
+  else rline = [...tags].join(" · ") + (text ? `<br>${text}` : "");
+  document.getElementById("tt").innerHTML =
+    `<div class="d">2026-12-18 (Fri)</div><div class="p">${pct}%</div><div class="l">${done} / ${total} items</div>${rline ? `<div class="r">${rline}</div>` : ""}`;
+}
+
+document.body.addEventListener("click", (e) => {
+  const sw = e.target.closest(".sw-btn");
+  if (sw) {
+    mode = sw.dataset.v; editing = null;
+    document.querySelectorAll(".sw-btn").forEach(b => b.classList.toggle("on", b === sw));
+    document.getElementById("desc").innerHTML = DESC[mode];
+    render(); return;
+  }
+  const chip = e.target.closest(".chip");
+  if (chip) { const t = chip.dataset.tag; tags.has(t) ? tags.delete(t) : tags.add(t); render(); return; }
+  const wb = e.target.closest(".why-btn");
+  if (wb) { editing = editing === wb.dataset.why ? null : wb.dataset.why; render(); return; }
+  const it = e.target.closest(".item");
+  if (it) { const id = it.dataset.id; on.has(id) ? on.delete(id) : on.add(id); render(); }
+});
+document.body.addEventListener("input", (e) => {
+  if (e.target.id === "why-text") { text = e.target.value; }
+  if (e.target.id && e.target.id.startsWith("inline-")) { itemReason[e.target.id.slice(7)] = e.target.value; }
+});
+document.body.addEventListener("change", () => render());
+document.getElementById("desc").innerHTML = DESC.A;
+render();
+</script>
+</body>
+</html>
