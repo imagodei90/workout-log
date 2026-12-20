@@ -31,6 +31,7 @@
     --sec-discipline: #a855f7;
     --sec-night: #6366f1;
     --sec-meals: #f97316;
+    --sec-groom: #14b8a6;
     --amber: #f59e0b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -154,6 +155,7 @@
   .item-dot.discipline { background: var(--sec-discipline); }
   .item-dot.night { background: var(--sec-night); }
   .item-dot.meals { background: var(--sec-meals); }
+  .item-dot.groom { background: var(--sec-groom); }
   .item-label {
     flex: 1; font-size: 14px; color: var(--text);
   }
@@ -314,6 +316,64 @@
   .heatmap-tooltip .tt-date { color: var(--muted); font-size: 10px; margin-bottom: 4px; }
   .heatmap-tooltip .tt-pct { color: var(--accent); font-size: 13px; }
   .heatmap-tooltip .tt-line { color: var(--text); font-size: 10px; margin-top: 2px; }
+  .heatmap-tooltip .tt-why { color: var(--muted); font-size: 10px; margin-top: 5px; max-width: 200px; white-space: normal; line-height: 1.5; }
+
+  /* Weekend grooming: each row keeps the last date an item was done */
+  .section-header .sh-count { float: right; letter-spacing: 0.04em; }
+  .g-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 4px; border-bottom: 1px solid var(--border);
+  }
+  .g-body { flex: 1; min-width: 0; }
+  .g-lbl { font-size: 14px; color: var(--text); }
+  .g-ago { font-size: 10px; font-family: 'JetBrains Mono', monospace; margin-top: 2px; color: var(--muted); }
+  .g-ago.fresh { color: var(--sec-groom); }
+  .g-group {
+    padding: 12px 4px 6px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .g-group .g-lbl { font-weight: 400; }
+  .g-group .g-gc { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+  .g-row.child { padding-left: 18px; position: relative; }
+  .g-row.child::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+  .g-row.child .g-lbl { font-size: 13px; }
+  .g-date {
+    background: var(--surface-2); color: var(--text); -webkit-text-fill-color: var(--text); color-scheme: dark;
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; width: 128px; min-height: 32px;
+  }
+  .g-date:focus { outline: none; border-color: var(--sec-groom); }
+  .g-stamp {
+    width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; cursor: pointer;
+    border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .g-stamp.on { background: var(--sec-groom); border-color: var(--sec-groom); }
+  .g-stamp.on::after {
+    content: ""; width: 5px; height: 9px; border: solid #0a0a0a; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+
+  /* Day review: why the day stopped short of 100%. Neutral on purpose. */
+  .why-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-top: 6px;
+  }
+  .why-missed { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+  .why-missed b { color: var(--text); font-weight: 400; }
+  .why-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .why-chip {
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .why-chip.on { border-color: #52525b; background: var(--surface-2); color: var(--text); }
+  .why-text {
+    width: 100%; background: var(--surface-2); color: var(--text); -webkit-text-fill-color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    font-family: inherit; font-size: 14px; resize: none; display: block;
+  }
+  .why-text:focus { outline: none; border-color: #52525b; }
 
   /* Login screen */
   .login-screen {
@@ -444,6 +504,15 @@
 
   <!-- Sections of items -->
   <div id="sections-container"></div>
+  <!-- Day review: only while the day is under 100% -->
+  <div id="why-wrap" hidden>
+    <div class="section-header">DAY REVIEW</div>
+    <div class="why-card">
+      <div class="why-missed" id="why-missed"></div>
+      <div class="why-chips" id="why-chips"></div>
+      <textarea class="why-text" id="why-text" rows="2" placeholder="What got in the way?"></textarea>
+    </div>
+  </div>
 
   <!-- Adherence Heatmap -->
   <div class="card heatmap-card">
@@ -596,6 +665,29 @@ let docEnsured = null;   // date whose document is known to exist
 let currentPlannedLifts = [];  // exercise names added from PR search on dashboard
 let saveTimer = null;
 let heatmapCache = {}; // {iso: pct}
+let groomDates = {};   // {groom item id: [iso, ...]} — days the item was checked
+let reasonCache = {};  // {iso: "tags · note"} for the heatmap tooltip
+
+// Weekend grooming. Each item is stored as items.groom_<id> = true on the day it
+// was done, so a date picked from the field writes to that day's document.
+// Not in SCHEMA, so it never enters the progress count.
+const GROOM_START = "2026-12-19";
+const GROOM_ROWS = [
+  {id: "detail", label: "Detail Check", group: true},
+  {id: "nails", label: "Fingernails & Toenails", parent: "detail"},
+  {id: "nose_hair", label: "Nose Hair", parent: "detail"},
+  {id: "eyebrows", label: "Eyebrows", parent: "detail"},
+  {id: "trimming", label: "Body Trimming"},
+  {id: "modeling", label: "Modeling Mask Pack"},
+  {id: "hair", label: "Hair"},
+  {id: "scrub", label: "Scrub"},
+  {id: "derm", label: "Dermatology", group: true},
+  {id: "aqua_peel", label: "Aqua Peel", parent: "derm", note: "pore cleansing"},
+  {id: "acne", label: "Acne Extraction & Anti-inflammatory Shot", parent: "derm"},
+  {id: "botox_glabella", label: "Glabella Botox", parent: "derm"},
+  {id: "botox_forehead", label: "Forehead Botox", parent: "derm"},
+];
+const WHY_TAGS = ["Late night", "Company dinner", "Drinking", "Overtime", "Travel", "Sick", "Low energy", "Forgot", "Chose to skip"];
 
 function isoToday() {
   const d = new Date();
@@ -648,6 +740,145 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+// === Weekend grooming ===
+function isGroomDay(iso) {
+  const d = parseDate(iso).getDay();
+  return iso >= GROOM_START && (d === 6 || d === 0);
+}
+function groomLast(id) {
+  // Latest recorded day on or before the day being viewed
+  const list = (groomDates[id] || []).filter(d => d <= currentDate);
+  return list.length ? list[list.length - 1] : "";
+}
+function groomingHtml() {
+  if (!isGroomDay(currentDate)) return "";
+  const satIso = parseDate(currentDate).getDay() === 0 ? addDays(currentDate, -1) : currentDate;
+  const sunIso = addDays(satIso, 1);
+  const thisWeekend = id => (groomDates[id] || []).some(d => d >= satIso && d <= sunIso);
+  const leaves = GROOM_ROWS.filter(r => !r.group);
+  const n = leaves.filter(r => thisWeekend(r.id)).length;
+  let h = `<div class="section-header">GROOMING<span class="sh-count">${n} / ${leaves.length} this weekend</span></div>`;
+  for (const r of GROOM_ROWS) {
+    if (r.group) {
+      const kids = GROOM_ROWS.filter(k => k.parent === r.id);
+      const kn = kids.filter(k => thisWeekend(k.id)).length;
+      h += `<div class="g-group"><span class="g-lbl">${r.label}</span><span class="g-gc">${kn} / ${kids.length}</span></div>`;
+      continue;
+    }
+    const last = groomLast(r.id);
+    let ago = `<div class="g-ago">no record</div>`;
+    if (last) {
+      const dd = Math.round((parseDate(currentDate) - parseDate(last)) / 86400000);
+      ago = dd === 0 ? `<div class="g-ago fresh">today</div>` : `<div class="g-ago">${dd}d ago</div>`;
+    }
+    const stamped = (groomDates[r.id] || []).includes(currentDate);
+    h += `<div class="g-row${r.parent ? " child" : ""}">
+      <div class="g-body"><div class="g-lbl">${r.label}</div>${r.note ? `<div class="g-ago">${r.note}</div>` : ""}${ago}</div>
+      <input type="date" lang="en" class="g-date" data-id="${r.id}" data-val="${last}" max="${isoToday()}" onchange="window.setGroomDate(event)">
+      <span class="g-stamp${stamped ? " on" : ""}" onclick="window.toggleGroom('${r.id}')"></span>
+    </div>`;
+  }
+  return h;
+}
+
+// Write (or remove) one grooming mark on any day's document
+async function writeGroom(id, iso, on) {
+  const key = "groom_" + id;
+  const list = new Set(groomDates[id] || []);
+  on ? list.add(iso) : list.delete(iso);
+  groomDates[id] = [...list].sort();
+  if (iso === currentDate) {
+    currentChecks[key] = on;
+    pendingWrites["items." + key] = on ? true : deleteField();
+    renderSections();
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveChecks, 400);
+    return;
+  }
+  renderSections();
+  try {
+    const ref = doc(db, "users", currentUser.uid, "routines", iso);
+    if (on) await setDoc(ref, { items: { [key]: true }, updatedAt: serverTimestamp() }, { merge: true });
+    else await updateDoc(ref, { ["items." + key]: deleteField(), updatedAt: serverTimestamp() });
+  } catch (err) {
+    showToast("Save failed: " + err.message, "error");
+  }
+}
+window.toggleGroom = (id) => {
+  if (!currentUser) return;
+  writeGroom(id, currentDate, !(groomDates[id] || []).includes(currentDate));
+};
+window.setGroomDate = (e) => {
+  if (!currentUser) return;
+  const id = e.target.dataset.id;
+  const prev = e.target.dataset.val;
+  const v = e.target.value;
+  if (v === prev) return;
+  if (!v) { if (prev) writeGroom(id, prev, false); return; }   // cleared: drop that entry
+  if (v > isoToday()) { e.target.value = prev; return; }
+  writeGroom(id, v, true);
+};
+
+// === Day review (why not 100%) ===
+function missedItems() {
+  const optional = getOptionalForDate(currentDate);
+  const out = [];
+  let coreAny = false;
+  for (const it of SCHEMA.items) {
+    if (BONUS_WORKOUT_IDS.includes(it.id) || optional.has(it.id)) continue;
+    if (it.startDate && currentDate < it.startDate) continue;
+    if (it.endDate && currentDate > it.endDate) continue;
+    if (it.optionalProgress || it.numberInput || it.recordOnly) continue;
+    if (CORE_WORKOUT_IDS.includes(it.id)) { if (currentChecks[it.id] === true) coreAny = true; continue; }
+    if (currentChecks[it.id] !== true) {
+      // Gratitude appears in Morning and Night; say which one
+      const twin = SCHEMA.items.some(o => o !== it && o.label === it.label);
+      out.push(twin ? `${it.label} (${it.section})` : it.label);
+    }
+  }
+  if (!coreAny) out.push("Workout");
+  return out;
+}
+function whyTags() { return Array.isArray(currentMeta.missed_tags) ? currentMeta.missed_tags : []; }
+function reasonSummary(meta) {
+  const t = Array.isArray(meta && meta.missed_tags) ? meta.missed_tags : [];
+  const n = (meta && meta.missed_note) || "";
+  return [t.join(" · "), n].filter(Boolean).join(" — ");
+}
+function renderWhy(full) {
+  const wrap = document.getElementById("why-wrap");
+  const { done, total } = computeEffectiveProgress(currentChecks, currentDate);
+  wrap.hidden = !(currentUser && done < total);
+  if (wrap.hidden) return;
+  document.getElementById("why-missed").innerHTML = "Missed: <b>" + missedItems().join(" · ") + "</b>";
+  const tags = whyTags();
+  document.getElementById("why-chips").innerHTML = WHY_TAGS.map(t =>
+    `<span class="why-chip${tags.includes(t) ? " on" : ""}" data-tag="${t}">${t}</span>`).join("");
+  if (full) document.getElementById("why-text").value = currentMeta.missed_note || "";
+}
+function queueWhySave() {
+  reasonCache[currentDate] = reasonSummary(currentMeta);
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveChecks, 600);
+}
+document.getElementById("why-chips").addEventListener("click", (e) => {
+  const c = e.target.closest(".why-chip");
+  if (!c) return;
+  const tags = whyTags().slice();
+  const i = tags.indexOf(c.dataset.tag);
+  i >= 0 ? tags.splice(i, 1) : tags.push(c.dataset.tag);
+  if (tags.length) currentMeta.missed_tags = tags; else delete currentMeta.missed_tags;
+  pendingWrites["meta.missed_tags"] = tags.length ? tags : deleteField();
+  renderWhy(false);
+  queueWhySave();
+});
+document.getElementById("why-text").addEventListener("input", (e) => {
+  const v = e.target.value.trim();
+  if (v) currentMeta.missed_note = e.target.value; else delete currentMeta.missed_note;
+  pendingWrites["meta.missed_note"] = v ? e.target.value : deleteField();
+  queueWhySave();
+});
+
 // === Render checklist ===
 function renderSections() {
   const container = document.getElementById("sections-container");
@@ -659,6 +890,7 @@ function renderSections() {
   }
   let html = "";
   for (const sec of SCHEMA.sections) {
+    if (sec.key === "Night") html += groomingHtml();
     const items = itemsBySection[sec.key] || [];
     if (items.length === 0) continue;
     html += `<div class="section-header">${sec.label.toUpperCase()}</div>`;
@@ -754,6 +986,9 @@ function renderSections() {
   container.querySelectorAll(".item-timeinput").forEach(inp => {
     inp.value = inp.dataset.time || "";
   });
+  container.querySelectorAll(".g-date").forEach(inp => {
+    inp.value = inp.dataset.val || "";
+  });
   updateProgress();
 }
 
@@ -809,6 +1044,7 @@ function updateProgress() {
   document.getElementById("progress-pct").textContent = pct + "%";
   document.getElementById("progress-count").textContent = `${done} / ${total}`;
   document.getElementById("progress-bar").style.width = pct + "%";
+  renderWhy(false);
 }
 
 function updateDateDisplay() {
@@ -937,6 +1173,7 @@ async function loadDate(date) {
     showToast("Load failed: " + err.message, "error");
   }
   renderSections();
+  renderWhy(true);
 }
 
 window.removePlannedLift = async (name) => {
@@ -1069,13 +1306,24 @@ async function refreshStreakAndHeatmap(rebuild = true) {
     // One query for the whole history: the heatmap defaults to all time, and the
     // streak walk then needs no further requests.
     const snap = await getDocs(collection(db, "users", currentUser.uid, "routines"));
-    const cache = {};
+    const cache = {}, gd = {}, rc = {};
     snap.forEach(d => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d.id)) return;
-      const { done, total } = computeEffectiveProgress(d.data().items || {}, d.id);
+      const data = d.data();
+      const items = data.items || {};
+      const { done, total } = computeEffectiveProgress(items, d.id);
       cache[d.id] = total > 0 ? done / total : 0;
+      for (const k in items) {
+        if (k.startsWith("groom_") && items[k] === true) (gd[k.slice(6)] = gd[k.slice(6)] || []).push(d.id);
+      }
+      const why = reasonSummary(data.meta);
+      if (why) rc[d.id] = why;
     });
+    for (const k in gd) gd[k].sort();
     heatmapCache = cache;
+    groomDates = gd;
+    reasonCache = rc;
+    if (isGroomDay(currentDate)) renderSections();
   }
   renderHeatmap();
   let streak = 0;
@@ -1159,7 +1407,7 @@ function renderHeatmap() {
       // Effective total varies by day-of-week (Saturday excludes morning_briefing)
       const { total } = computeEffectiveProgress({}, iso);
       const done = pct !== undefined ? Math.round(pct * total) : 0;
-      const payload = JSON.stringify({date: `${iso} (${wd})`, pct: pctStr, detail: pct !== undefined ? `${done} / ${total} items` : ""}).replace(/"/g, "&quot;");
+      const payload = JSON.stringify({date: `${iso} (${wd})`, pct: pctStr, detail: pct !== undefined ? `${done} / ${total} items` : "", why: (pct !== undefined && pct < 0.999) ? (reasonCache[iso] || "") : ""}).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       rects.push(`<rect x="${labelW + c*(cell+gap)}" y="${r*(cell+gap)+16}" width="${cell}" height="${cell}" rx="2" fill="${fillColor}" opacity="${opacity.toFixed(2)}" class="hcell" data-payload="${payload}" style="cursor:pointer;"></rect>`);
       // 100% 달성일. 반올림 오차로 0.9999 가 나와도 놓치지 않게 여유를 둔다.
       if (pct !== undefined && pct >= 0.999) {
@@ -1204,7 +1452,8 @@ function bindHeatmapTooltips() {
   document.querySelectorAll(".hcell").forEach(cell => {
     cell.addEventListener("mouseenter", (e) => {
       const data = JSON.parse(cell.getAttribute("data-payload").replace(/&quot;/g, '"'));
-      tt.innerHTML = `<div class="tt-date">${data.date}</div><div class="tt-pct">${data.pct}</div>${data.detail ? `<div class="tt-line">${data.detail}</div>` : ""}`;
+      const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      tt.innerHTML = `<div class="tt-date">${data.date}</div><div class="tt-pct">${data.pct}</div>${data.detail ? `<div class="tt-line">${data.detail}</div>` : ""}${data.why ? `<div class="tt-why">${esc(data.why)}</div>` : ""}`;
       const r = cell.getBoundingClientRect();
       tt.style.left = (r.left + r.width/2 - 60) + "px";
       tt.style.top = (r.top - 60) + "px";
