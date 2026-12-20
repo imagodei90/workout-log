@@ -374,6 +374,16 @@
     font-family: inherit; font-size: 14px; resize: none; display: block;
   }
   .why-text:focus { outline: none; border-color: #52525b; }
+  /* text-fill-color above would paint the placeholder like real text */
+  .why-text::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 0.55; }
+  .why-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+  .why-status { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+  .why-save {
+    background: var(--surface-2); color: var(--text); border: 1px solid #3f3f46;
+    border-radius: 7px; padding: 7px 16px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.06em; cursor: pointer;
+  }
+  .why-save:disabled { color: var(--muted); border-color: var(--border); cursor: default; }
 
   /* Login screen */
   .login-screen {
@@ -511,6 +521,7 @@
       <div class="why-missed" id="why-missed"></div>
       <div class="why-chips" id="why-chips"></div>
       <textarea class="why-text" id="why-text" rows="2" placeholder="What got in the way?"></textarea>
+      <div class="why-actions"><span class="why-status" id="why-status"></span><button class="why-save" id="why-save" disabled>SAVE</button></div>
     </div>
   </div>
 
@@ -854,7 +865,16 @@ function renderWhy(full) {
   const tags = whyTags();
   document.getElementById("why-chips").innerHTML = WHY_TAGS.map(t =>
     `<span class="why-chip${tags.includes(t) ? " on" : ""}" data-tag="${t}">${t}</span>`).join("");
-  if (full) document.getElementById("why-text").value = currentMeta.missed_note || "";
+  if (full) {
+    document.getElementById("why-text").value = currentMeta.missed_note || "";
+    setWhyState(currentMeta.missed_note ? "saved" : "");
+  }
+}
+function setWhyState(st) {
+  const btn = document.getElementById("why-save");
+  const lab = document.getElementById("why-status");
+  btn.disabled = st !== "dirty";
+  lab.textContent = st === "dirty" ? "unsaved" : st === "saving" ? "saving…" : st === "saved" ? "saved" : "";
 }
 function queueWhySave() {
   reasonCache[currentDate] = reasonSummary(currentMeta);
@@ -872,11 +892,23 @@ document.getElementById("why-chips").addEventListener("click", (e) => {
   renderWhy(false);
   queueWhySave();
 });
+// The note is saved with the button only; tags still save on tap.
 document.getElementById("why-text").addEventListener("input", (e) => {
-  const v = e.target.value.trim();
-  if (v) currentMeta.missed_note = e.target.value; else delete currentMeta.missed_note;
-  pendingWrites["meta.missed_note"] = v ? e.target.value : deleteField();
-  queueWhySave();
+  setWhyState(e.target.value === (currentMeta.missed_note || "") ? (currentMeta.missed_note ? "saved" : "") : "dirty");
+});
+document.getElementById("why-save").addEventListener("click", async () => {
+  const raw = document.getElementById("why-text").value;
+  const v = raw.trim();
+  if (v) currentMeta.missed_note = v; else delete currentMeta.missed_note;
+  pendingWrites["meta.missed_note"] = v ? v : deleteField();
+  document.getElementById("why-text").value = v;
+  reasonCache[currentDate] = reasonSummary(currentMeta);
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  setWhyState("saving");
+  await saveChecks();
+  if (pendingWrites["meta.missed_note"] !== undefined) { setWhyState("dirty"); return; }  // failed; toast already shown
+  setWhyState(v ? "saved" : "");
+  showToast("Note saved", "success");
 });
 
 // === Render checklist ===
