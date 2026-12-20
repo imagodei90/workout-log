@@ -343,6 +343,9 @@
     font-family: 'JetBrains Mono', monospace; font-size: 12px; width: 128px; min-height: 32px;
   }
   .g-date:focus { outline: none; border-color: var(--sec-groom); }
+  /* Empty field shows the browser's yyyy-mm-dd mask; dim it so it reads as a placeholder */
+  .g-date.empty { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+  .g-date.empty::-webkit-datetime-edit { opacity: 0.45; }
   .g-stamp {
     width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; cursor: pointer;
     border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
@@ -1020,6 +1023,8 @@ function renderSections() {
   });
   container.querySelectorAll(".g-date").forEach(inp => {
     inp.value = inp.dataset.val || "";
+    inp.classList.toggle("empty", !inp.value);
+    inp.addEventListener("input", () => inp.classList.toggle("empty", !inp.value));
   });
   updateProgress();
 }
