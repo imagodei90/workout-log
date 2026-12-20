@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a0a0a">
+<title>Weekend Grooming — Preview C v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #111; --surface-2: #161616; --border: #1f1f23;
+    --text: #fafafa; --muted: #71717a; --accent: #FF1A8C; --amber: #f59e0b;
+    --sec-discipline: #a855f7; --sec-night: #6366f1; --sec-groom: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, "SF Pro Display", sans-serif;
+    padding: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 60px;
+  }
+  @media (max-width: 480px) { body { padding: 12px; } }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .top { padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+
+  .datebar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted);
+    padding: 4px 4px 10px;
+  }
+  .datebar b { color: var(--text); font-weight: 500; }
+  .daytoggle { display: flex; gap: 6px; margin-bottom: 4px; }
+  .daytoggle span {
+    flex: 1; text-align: center; padding: 7px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; user-select: none;
+  }
+  .daytoggle span.on { border-color: var(--accent); color: var(--text); }
+
+  .section-header {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.12em; margin: 16px 0 6px; padding-left: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-header.hl { color: var(--sec-groom); }
+  .badge {
+    font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 4px;
+    background: rgba(20,184,166,0.12); color: var(--sec-groom);
+  }
+  .count { margin-left: auto; color: var(--muted); letter-spacing: 0.04em; }
+  .count b { color: var(--sec-groom); font-weight: 500; }
+
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border); opacity: 0.45;
+  }
+  .item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .d-discipline { background: var(--sec-discipline); }
+  .d-night { background: var(--sec-night); }
+  .item-label { font-size: 14px; color: var(--text); flex: 1; }
+  .item-check { width: 22px; height: 22px; border: 1.5px solid var(--border); border-radius: 50%; }
+
+  .wk-row {
+    display: grid; grid-template-columns: 1fr 34px 34px; align-items: center; gap: 6px;
+    padding: 10px 4px; border-bottom: 1px solid var(--border);
+  }
+  .wk-head {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.08em; padding: 0 4px 4px;
+  }
+  .wk-head span { text-align: center; }
+  .wk-head span.today { color: var(--sec-groom); }
+  .lbl { font-size: 14px; color: var(--text); }
+  .ago { font-size: 10px; font-family: 'JetBrains Mono', monospace; margin-top: 2px; color: var(--muted); }
+  .ago.due { color: var(--amber); }
+  .ago.fresh { color: var(--sec-groom); }
+
+  .group-row {
+    padding: 12px 4px 6px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .group-row .lbl { font-weight: 600; }
+  .group-row .gc { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+  .wk-row.child { padding-left: 18px; position: relative; }
+  .wk-row.child::before {
+    content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: var(--border);
+  }
+  .wk-row.child .lbl { font-size: 13px; }
+
+  .dbox {
+    width: 26px; height: 26px; margin: 0 auto; border-radius: 6px; cursor: pointer;
+    border: 1.5px solid var(--border); -webkit-tap-highlight-color: transparent;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dbox.on { background: var(--sec-groom); border-color: var(--sec-groom); }
+  .dbox.on::after {
+    content: ""; width: 5px; height: 9px; border: solid #0a0a0a; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+  .dbox.off { visibility: hidden; }
+
+  .hair-row { grid-template-columns: 1fr auto; }
+  .hair-date {
+    background: var(--surface-2); color: var(--text); color-scheme: dark;
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  }
+  .hair-date:focus { outline: none; border-color: var(--sec-groom); }
+
+  .note {
+    margin-top: 22px; font-size: 12px; color: var(--muted); line-height: 1.7;
+    border-top: 1px solid var(--border); padding-top: 14px;
+  }
+  .note b { color: var(--text); font-weight: 600; }
+  .note ul { padding-left: 16px; margin-bottom: 10px; }
+  .note table { border-collapse: collapse; width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px; }
+  .note td { padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  .note td:last-child { text-align: right; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Weekend Grooming — Option C (v2)</h1>
+  <p class="sub">Tap the boxes to try it. Nothing is saved. Switch SAT / SUN to see the same table from either day.</p>
+</div>
+
+<div class="daytoggle"><span class="on" data-day="sat">2026-12-19 · SAT</span><span data-day="sun">2026-12-20 · SUN</span></div>
+
+<div class="section-header">DISCIPLINE</div>
+<div class="item"><span class="item-dot d-discipline"></span><div class="item-label">No Smoking</div><span class="item-check"></span></div>
+
+<div id="groom"></div>
+
+<div class="section-header">NIGHT</div>
+<div class="item"><span class="item-dot d-night"></span><div class="item-label">Daily Journaling</div><span class="item-check"></span></div>
+<div class="item"><span class="item-dot d-night"></span><div class="item-label">Teeth Whitening</div><span class="item-check"></span></div>
+
+<div class="note">
+  <b>How it works</b>
+  <ul>
+    <li>Shown on Saturday and Sunday only. Weekdays are unchanged.</li>
+    <li>Not counted in the daily progress %, same as Lock Up and Meals.</li>
+    <li>Placed between Discipline and Night.</li>
+    <li>"Nd ago" is the last day the item was checked, looked up across all past days. It turns amber once the item is past its cycle.</li>
+    <li>Dermatology is a group header. Its four sub-items are checked individually, and the header shows how many were done this weekend.</li>
+    <li>Hair has a date field instead of boxes. Enter the date of the last cut; the days-since count comes from that date, so a weekday visit is recorded correctly too.</li>
+  </ul>
+  <b>Cycles used for the amber "due" flag (placeholders — tell me the real ones)</b>
+  <table id="cycles"></table>
+</div>
+
+<script>
+// [id, label, cycleDays, fakeDaysAgo, parent]
+const ROWS = [
+  ["scrub",      "Scrub",                                  7,   7],
+  ["modeling",   "Modeling Mask Pack",                     14,  9],
+  ["trimming",   "Body Trimming",                          14,  16],
+  ["detail",     "Detail Check",                           7,   7],
+  ["derm",       "Dermatology",                            null, null, "group"],
+  ["aqua_peel",  "Aqua Peel",                              28,  20, "derm", "pore cleansing"],
+  ["acne",       "Acne Extraction & Anti-inflammatory Shot", 28, 34, "derm"],
+  ["botox_glab", "Glabella Botox",                         120, 85, "derm"],
+  ["botox_fore", "Forehead Botox",                         120, 130, "derm"],
+  ["hair_removal","Hair Removal",                          42,  30],
+  ["hair",       "Hair",                                   35,  null, "date"],
+];
+const sat = new Set(["detail"]), sun = new Set();
+let hairDate = "2026-11-22";
+let today = "sat";
+const TODAY_ISO = { sat: "2026-12-19", sun: "2026-12-20" };
+
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+
+function agoHtml(id, cycle, fake) {
+  if (sat.has(id) || sun.has(id)) return `<div class="ago fresh">this weekend</div>`;
+  const due = cycle && fake >= cycle;
+  return `<div class="ago ${due ? "due" : ""}">${fake}d ago${due ? " · due" : ""}</div>`;
+}
+
+function render() {
+  const checkable = ROWS.filter(r => r[4] !== "group" && r[4] !== "date");
+  const done = checkable.filter(r => sat.has(r[0]) || sun.has(r[0])).length;
+  let h = `<div class="section-header hl">GROOMING <span class="badge">THIS WEEKEND</span><span class="count"><b>${done}</b> / ${checkable.length}</span></div>`;
+  h += `<div class="wk-row wk-head"><span style="text-align:left">ITEM</span><span class="${today === "sat" ? "today" : ""}">SAT</span><span class="${today === "sun" ? "today" : ""}">SUN</span></div>`;
+  for (const [id, label, cycle, fake, kind, sub] of ROWS) {
+    if (kind === "group") {
+      const kids = ROWS.filter(r => r[4] === id);
+      const n = kids.filter(r => sat.has(r[0]) || sun.has(r[0])).length;
+      h += `<div class="group-row"><span class="lbl">${label}</span><span class="gc">${n} / ${kids.length}</span></div>`;
+      continue;
+    }
+    if (kind === "date") {
+      const d = daysBetween(hairDate, TODAY_ISO[today]);
+      const due = d >= cycle;
+      h += `<div class="wk-row hair-row"><div><div class="lbl">${label}</div><div class="ago ${due ? "due" : ""}">last cut · ${d}d ago${due ? " · due" : ""}</div></div>
+        <input type="date" class="hair-date" value="${hairDate}" max="${TODAY_ISO[today]}"></div>`;
+      continue;
+    }
+    const child = kind && kind !== "date";
+    h += `<div class="wk-row ${child ? "child" : ""}"><div><div class="lbl">${label}</div>${sub ? `<div class="ago">${sub}</div>` : ""}${agoHtml(id, cycle, fake)}</div>
+      <div class="dbox ${sat.has(id) ? "on" : ""} ${today === "sat" ? "" : ""}" data-id="${id}" data-d="sat"></div>
+      <div class="dbox ${sun.has(id) ? "on" : ""} ${today === "sat" ? "off" : ""}" data-id="${id}" data-d="sun"></div></div>`;
+  }
+  document.getElementById("groom").innerHTML = h;
+}
+
+document.getElementById("cycles").innerHTML = ROWS.filter(r => r[2]).map(r =>
+  `<tr><td>${r[4] && r[4] !== "date" ? "&nbsp;&nbsp;" : ""}${r[1]}</td><td>${r[2]} days</td></tr>`).join("");
+
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest(".daytoggle span");
+  if (t) {
+    today = t.dataset.day;
+    document.querySelectorAll(".daytoggle span").forEach(s => s.classList.toggle("on", s === t));
+    render(); return;
+  }
+  const b = e.target.closest(".dbox");
+  if (!b || b.classList.contains("off")) return;
+  const set = b.dataset.d === "sun" ? sun : sat;
+  set.has(b.dataset.id) ? set.delete(b.dataset.id) : set.add(b.dataset.id);
+  render();
+});
+document.body.addEventListener("change", (e) => {
+  if (e.target.classList.contains("hair-date") && e.target.value) { hairDate = e.target.value; render(); }
+});
+render();
+</script>
+</body>
+</html>
