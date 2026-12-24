@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lexicon Entry Format Preview</title>
+<style>
+:root{--bg:#0b0b0c;--surface:#151517;--surface-2:#1c1c1f;--border:#27272a;--text:#e4e4e7;--muted:#8a8a93;--accent:#a3a3ad;--hl:#d4d4d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Pretendard","Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:15px;letter-spacing:.12em;font-weight:600;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin-bottom:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tab{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer}
+.tab.on{color:var(--text);border-color:#52525b;background:var(--surface-2)}
+.sec{font-size:11px;letter-spacing:.14em;color:var(--muted);margin:26px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.06em}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#c8c8cf}
+.hw{font-size:20px;font-weight:600;margin:0 0 2px}.pos{color:var(--muted);font-size:12px}
+.slot{margin-top:12px}.lab{font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.def{font-size:15px}.en{color:var(--muted);font-size:12.5px}
+.ex{margin:6px 0 0;padding-left:10px;border-left:2px solid var(--border)}.ex i{color:var(--text)}.ex .ko{color:var(--muted);font-size:12.5px}
+ul{margin:2px 0 0;padding-left:16px}li{margin:2px 0}
+.gen{font-size:10px;color:#71717a;border:1px dashed #3f3f46;border-radius:4px;padding:0 4px;margin-left:4px}
+.hide{filter:blur(6px);cursor:pointer;transition:filter .15s}.hide.show{filter:none}
+.recall{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer}
+.note{color:var(--muted);font-size:12.5px}.note b{color:var(--text);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--border);padding:6px 4px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:500}
+</style></head><body><div class="wrap">
+<h1>LEXICON ENTRY FORMAT</h1>
+<div class="sub">Expressions (ENG) 1,095 · English Dictionary 595 — same template for both. Real entries below, content unchanged.</div>
+
+<div class="tabs" id="opt">
+  <button class="tab on" data-o="A">A · Reference order</button>
+  <button class="tab" data-o="B">B · Study order</button>
+  <button class="tab" data-o="C">C · Recall card</button>
+</div>
+<div class="tabs" id="ent">
+  <button class="tab on" data-e="hammer">take a hammering from</button>
+  <button class="tab" data-e="shore">shore up</button>
+  <button class="tab" data-e="bridle">bridle</button>
+</div>
+<div class="note" id="optdesc"></div>
+
+<div class="sec">BEFORE → AFTER (OBSIDIAN MARKDOWN)</div>
+<div class="grid"><div class="card"><h3>NOW</h3><pre id="before"></pre></div><div class="card"><h3>UNIFIED</h3><pre id="after"></pre></div></div>
+
+<div class="sec">HOW IT READS IN LEXICON</div>
+<div class="card" id="render"></div>
+
+<div class="sec">CURRENT MIX</div>
+<div class="card"><table>
+<tr><th>Style</th><th>Expressions</th><th>Dictionary</th></tr>
+<tr><td>Korean labels, detailed (뜻·어원·뉘앙스)</td><td>245</td><td>209</td></tr>
+<tr><td>English labels (Meaning · Synonyms · Collocations)</td><td>164</td><td>286</td></tr>
+<tr><td>Short, unlabelled (1–3 lines)</td><td>560</td><td>92</td></tr>
+<tr><td>Passage analysis (원문 · 해석)</td><td>4</td><td>0</td></tr>
+<tr><td>Other / no body</td><td>122</td><td>8</td></tr>
+</table></div>
+
+<div class="sec">RULES FOR CONVERSION</div>
+<div class="card note">
+<b>Labels only change.</b> Existing text is moved into slots and relabelled; nothing is deleted or reworded.<br>
+<b>Empty slots stay out.</b> A short entry stays short — no slot is shown unless it has content.<br>
+<b>Missing Korean meaning</b> (English-only entries, ~450) can be filled by generation, tagged <span class="gen">생성</span> so it is visible what was added. Optional.<br>
+<b>Lexicon / Toolbox quiz</b> keep working: the first line is still the Korean meaning.
+</div>
+</div>
+
+<script>
+const E = {
+hammer:{hw:"take a hammering from",before:`# take a hammering from
+- ~로부터 호된 비판/공격을 받다; to be heavily criticized or attacked
+- _Acting President took a hammering from opposition parties._
+    → 권한대행은 야당으로부터 호된 공격을 받았다.`,
+ def:"~로부터 호된 비판/공격을 받다",en:"to be heavily criticized or attacked",
+ ex:[["Acting President took a hammering from opposition parties.","권한대행은 야당으로부터 호된 공격을 받았다."]]},
+shore:{hw:"shore up",before:`# shore up
+- **Meaning** – to strengthen, support, reinforce, or stabilize something that is weak, vulnerable, or at risk of failing; originally a structural support term, now heavily used metaphorically in politics, business, finance, and institutions.
+- - **Synonyms / Related Words with Definitions**
+    - **bolster** – strengthen or reinforce something already existing.
+    - **reinforce** – make stronger by adding support.
+    - **prop up** – keep from falling or failing, often temporary/artificial support.
+    - **buttress** – provide strong support, especially to an argument/system.
+    - **underpin** – serve as a foundational support.
+- **Collocations (with Korean translation)**
+    - **shore up support** (지지세를 강화하다)
+    - **shore up the economy** (경제를 떠받치다 / 안정시키다)
+    - **shore up finances** (재정을 보강하다)
+    - **shore up defenses** (방어력을 강화하다)
+    - **shore up confidence** (신뢰를 회복·강화하다)
+    - **shore up a claim/argument** (주장에 근거를 보강하다)
+    - **shore up a weak foundation** (약한 기반을 보강하다)`,
+ def:"(약해진 것을) 떠받치다, 보강하다",gen:true,en:"to strengthen, support, reinforce, or stabilize something that is weak, vulnerable, or at risk of failing",
+ nu:"originally a structural support term, now heavily used metaphorically in politics, business, finance, and institutions.",
+ col:[["shore up support","지지세를 강화하다"],["shore up the economy","경제를 떠받치다 / 안정시키다"],["shore up finances","재정을 보강하다"],["shore up defenses","방어력을 강화하다"],["shore up confidence","신뢰를 회복·강화하다"],["shore up a claim/argument","주장에 근거를 보강하다"],["shore up a weak foundation","약한 기반을 보강하다"]],
+ syn:[["bolster","strengthen or reinforce something already existing."],["reinforce","make stronger by adding support."],["prop up","keep from falling or failing, often temporary/artificial support."],["buttress","provide strong support, especially to an argument/system."],["underpin","serve as a foundational support."]]},
+bridle:{hw:"bridle",pos:"동사 · 명사",before:`# bridle
+- (동사) **발끈하다, (모욕·비판에) 성내며 고개를 뻣뻣이 세우다; (명사) 굴레, 말굴레; (동사) 억제하다, 재갈을 물리다** — 자존심이 상해 반사적으로 몸을 곧추세우며 불쾌감을 드러내는 동작; to show resentment or anger by drawing back the head and chin; to restrain or curb
+- **어원**: 고대 영어 _brīdel_ ("말굴레") ← ... (16세기). 같은 어근에서 _braid_, _upbraid_
+- **뉘앙스**: 말이 재갈을 물릴 때 고개를 홱 뒤로 젖히는 신체적 이미지가 살아있는 동사. ...
+- _The senator bridled at the suggestion that his vote had been bought._
+    → 그 상원의원은 자신의 표가 매수되었다는 암시에 발끈했다.
+- _She bridled visibly when her competence was questioned in front of the board._
+    → ...
+- 시그니처 콜로케이션
+    - _bridle at (a suggestion / criticism / remark)_ — ~에 발끈하다
+    - ...
+- 동의어 강도·뉘앙스 비교
+    - **wince** — 움찔하다 ...
+- 반의어: (동사·발끈) acquiesce, submit / (동사·억제) unleash, give free rein to
+- **품사 변형**: bridle (명·동) / bridled / bridling
+- **관련어**: bridle path / unbridled / rein / curb / harness / upbraid / braid
+- **참고**: Janus 성격을 가진 단어 — ...`,
+ def:"(동사) 발끈하다, 성내며 고개를 뻣뻣이 세우다; (명사) 굴레; (동사) 억제하다, 재갈을 물리다",en:"to show resentment or anger by drawing back the head and chin; to restrain or curb",
+ ety:"고대 영어 brīdel (\"말굴레\") ← 게르만어 어근 *bregdan (\"당기다, 짜다\"). 말이 굴레에 저항해 고개를 뒤로 젖히는 모습에서 \"발끈하다\"가 파생 (16세기). 같은 어근: braid, upbraid",
+ nu:"단순한 분노(angry)보다 자존심·품위가 건드려진 미묘한 반발. 문어체·격조 있는 보도에서 애용. \"억제하다\"로는 자유·권력·언론 통제 맥락에 자주.",
+ ex:[["The senator bridled at the suggestion that his vote had been bought.","그 상원의원은 자신의 표가 매수되었다는 암시에 발끈했다."],["She bridled visibly when her competence was questioned in front of the board.","그녀는 이사회 앞에서 자신의 능력이 의심받자 눈에 띄게 발끈했다."],["The new law seeks to bridle the excesses of the tabloid press.","새 법안은 타블로이드 언론의 지나침을 억제하려는 것이다."],["Investors are bridling at the central bank's opaque communication.","투자자들은 중앙은행의 불투명한 소통에 반발하고 있다."]],
+ col:[["bridle at (a suggestion / criticism / remark)","~에 발끈하다"],["bridle with indignation","분개하여 뻣뻣해지다"],["bridle the press / power / passions","언론·권력·격정을 억제하다"],["hold the bridle","고삐를 쥐다 (통제권을 지니다)"]],
+ syn:[["wince","움찔하다 (고통·불쾌에 순간적으로 위축)"],["bristle","털을 곤두세우다 (bridle보다 공격적)"],["bridle","자존심이 상해 뻣뻣이 반발하다"],["take offense","불쾌해하다 (중립)"],["recoil","뒤로 물러서다 (혐오·공포)"]],
+ ant:"(발끈) acquiesce, submit / (억제) unleash, give free rein to",
+ forms:"bridle (명·동) / bridled / bridling",rel:"bridle path / unbridled / rein / curb / harness / upbraid / braid",
+ ref:"Janus 성격 — \"발끈하다\"와 \"억제하다\"가 공존. unbridled ambition / capitalism / power 처럼 정치·경제 논평의 단골 수식어."}
+};
+const ORDER = {
+ A:["def","ety","nu","ex","col","syn","ant","forms","rel","ref"],
+ B:["def","nu","ex","col","syn","ant","ety","forms","rel","ref"],
+ C:["def","nu","ex","col","syn","ant","ety","forms","rel","ref"]};
+const DESC = {
+ A:"<b>A · Reference order</b> — the Dictionary Generator's current order (뜻 → 어원 → 뉘앙스 → 예문 …). Closest to the 209 newest entries, so the least reshuffling.",
+ B:"<b>B · Study order</b> — what you need to use the word comes first: 뜻 → 뉘앙스 → 예문 → 콜로케이션 → 비슷한 말. 어원·품사·관련어 move to the end as background.",
+ C:"<b>C · Recall card</b> — same order as B, but in Lexicon only the headword shows; tap to reveal the meaning, then the rest. Markdown is identical to B."};
+const LAB = {def:"뜻",ety:"어원",nu:"뉘앙스",ex:"예문",col:"콜로케이션",syn:"비슷한 말",ant:"반의어",forms:"품사 변형",rel:"관련어",ref:"참고"};
+let o="A", e="hammer";
+function md(x){
+  let s=`# ${x.hw}\n`;
+  for(const k of ORDER[o]){
+    if(k==="def"){s+=`- **뜻**: ${x.def}${x.gen?" `생성`":""}${x.en?"; "+x.en:""}\n`;continue}
+    if(!x[k])continue;
+    if(k==="ex"){s+=`- **예문**\n`;x.ex.forEach(([a,b])=>s+=`    - _${a}_\n        → ${b}\n`);continue}
+    if(k==="col"){s+=`- **콜로케이션**\n`;x.col.forEach(([a,b])=>s+=`    - _${a}_ — ${b}\n`);continue}
+    if(k==="syn"){s+=`- **비슷한 말**\n`;x.syn.forEach(([a,b])=>s+=`    - **${a}** — ${b}\n`);continue}
+    s+=`- **${LAB[k]}**: ${x[k]}\n`;
+  }
+  return s.trim();
+}
+function view(x){
+  const hidden=o==="C";
+  let h=`<div class="hw">${x.hw}</div>${x.pos?`<div class="pos">${x.pos}</div>`:""}<div class="${hidden?"hide":""}" id="body">`;
+  for(const k of ORDER[o]){
+    if(k==="def"){h+=`<div class="slot"><div class="lab">뜻</div><div class="def">${x.def}${x.gen?'<span class="gen">생성</span>':""}</div>${x.en?`<div class="en">${x.en}</div>`:""}</div>`;continue}
+    if(!x[k])continue;
+    h+=`<div class="slot"><div class="lab">${LAB[k]}</div>`;
+    if(k==="ex")h+=x.ex.map(([a,b])=>`<div class="ex"><i>${a}</i><div class="ko">${b}</div></div>`).join("");
+    else if(k==="col"||k==="syn")h+=`<ul>${x[k].map(([a,b])=>`<li>${k==="syn"?"<b>"+a+"</b>":"<i>"+a+"</i>"} — <span class="en">${b}</span></li>`).join("")}</ul>`;
+    else h+=`<div>${x[k]}</div>`;
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  if(hidden)h+=`<div class="recall"><span>Tap the card to reveal</span><span><button class="btn">Again</button> <button class="btn">Got it</button></span></div>`;
+  return h;
+}
+function draw(){
+  const x=E[e];
+  document.getElementById("before").textContent=x.before;
+  document.getElementById("after").textContent=md(x);
+  document.getElementById("render").innerHTML=view(x);
+  document.getElementById("optdesc").innerHTML=DESC[o];
+  const b=document.getElementById("body"); if(b&&o==="C")b.onclick=()=>b.classList.toggle("show");
+}
+document.querySelectorAll("#opt .tab").forEach(t=>t.onclick=()=>{o=t.dataset.o;document.querySelectorAll("#opt .tab").forEach(z=>z.classList.toggle("on",z===t));draw()});
+document.querySelectorAll("#ent .tab").forEach(t=>t.onclick=()=>{e=t.dataset.e;document.querySelectorAll("#ent .tab").forEach(z=>z.classList.toggle("on",z===t));draw()});
+draw();
+</script></body></html>
