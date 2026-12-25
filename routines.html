@@ -1047,10 +1047,17 @@ const DAY_OPTIONAL_ITEMS = {
   6: new Set(["morning_briefing"]),  // Saturday
 };
 
+// Specific dates (holidays) where items are optional, on top of the weekday rule.
+const DATE_OPTIONAL_ITEMS = {
+  "2026-12-25": ["morning_briefing"],  // Christmas
+};
+
 function getOptionalForDate(dateIso) {
   if (!dateIso) return new Set();
   const d = new Date(dateIso + "T12:00:00");
-  return DAY_OPTIONAL_ITEMS[d.getDay()] || new Set();
+  const set = new Set(DAY_OPTIONAL_ITEMS[d.getDay()] || []);
+  for (const id of (DATE_OPTIONAL_ITEMS[dateIso] || [])) set.add(id);
+  return set;
 }
 
 function computeEffectiveProgress(checks, dateIso) {
