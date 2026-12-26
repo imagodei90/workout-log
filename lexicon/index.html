@@ -291,7 +291,7 @@ var AUDIO_BASE = '';   // 페이지가 lexicon/ 안에 있으므로 mp3 와 inde
 var LS = 'lexiconAudio';
 var PAGE = 250;                // 한 번에 그리는 행 수 — 1,589개를 통째로 그리면 폰이 버벅인다
 
-var SRC_COLOR = { Colloquial: '#FF1A8C', Idioms: '#fbbf24', Expressions: '#84cc16' };
+var SRC_COLOR = { Colloquial: '#FF1A8C', Idioms: '#fbbf24', Expressions: '#84cc16', Dictionary: '#38bdf8' };
 var PLAY = '▶', PAUSE = '❚❚';
 
 var ALL = [], view = [], shown = PAGE, cur = -1;
@@ -562,7 +562,7 @@ function render() {
       '<span class="meta">' + flagDate(e.slug) +
       '<span class="src" style="color:' + c + '">' +
       esc(e.source.slice(0, 4).toUpperCase()) + '</span>' +
-      '<span class="dur">' + mmss(e.seconds) + '</span></span></div>';
+      '<span class="dur">' + (e.file ? mmss(e.seconds) : 'TEXT') + '</span></span></div>';
     // 액션 줄은 재생 중인 한 행에만 달린다
     if (e.slug === curSlug) {
       h += '<div class="draw open" data-slug="' + sl + '">' +
@@ -608,14 +608,14 @@ function openOnly(i) {
   st.last = e.slug; save();
   $('player').classList.remove('off');
   $('now').textContent = e.term;
-  $('tm').textContent = '0:00 / ' + mmss(e.seconds);
+  $('tm').textContent = e.file ? '0:00 / ' + mmss(e.seconds) : 'text only';
   $('bar').style.width = '0%';
-  au.src = AUDIO_BASE + e.file;
+  if (e.file) { au.src = AUDIO_BASE + e.file; } else { au.removeAttribute('src'); au.load(); }
   au.playbackRate = st.speed;
   render();
   clearTimeout(readTimer);
   readTimer = setTimeout(function () {
-    if (st.read && ALL[cur] && ALL[cur].slug === e.slug) logStudy(e.slug);
+    if ((st.read || !e.file) && ALL[cur] && ALL[cur].slug === e.slug) logStudy(e.slug);
   }, READ_SECONDS * 1000);
 }
 
@@ -623,6 +623,7 @@ function openOnly(i) {
 function play(i) {
   var e = ALL[i];
   if (!e) return;
+  if (!e.file) { openOnly(i); return; }   // 글만 있는 항목 (English Dictionary)
   cur = i;
   st.last = e.slug; save();
   $('player').classList.remove('off');
@@ -647,6 +648,7 @@ function step(d) {
     var ni = (((start + d * s) % n) + n) % n;
     if (first === null) first = ni;
     if (st.retire[view[ni].slug]) continue;        // 그만 듣기로 한 것
+    if (!view[ni].file && !st.read) continue;      // 이어 듣기에서는 글만 있는 항목을 건너뛴다
     if (st.skip && st.done[view[ni].slug]) continue;
     pick = ni; break;
   }
@@ -658,7 +660,7 @@ function step(d) {
 }
 
 $('bPlay').onclick = function () {
-  if (cur < 0) { step(1); return; }
+  if (cur < 0 || !ALL[cur].file) { step(1); return; }
   if (au.paused) { au.play().catch(function () {}); } else { au.pause(); }
 };
 $('bNext').onclick = function () { step(1); };
@@ -865,7 +867,7 @@ fetch(AUDIO_BASE + 'index.json?_=' + Date.now(), { cache: 'no-store' })
       $('player').classList.remove('off');
       $('now').textContent = ALL[cur].term;
       $('tm').textContent = '0:00 / ' + mmss(ALL[cur].seconds);
-      au.src = AUDIO_BASE + ALL[cur].file;
+      if (ALL[cur].file) au.src = AUDIO_BASE + ALL[cur].file;
       au.playbackRate = st.speed;
       render();
     }
