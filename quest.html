@@ -78,8 +78,18 @@ details.caps summary .mv.gold{color:var(--muted)}
 .led .tr i{position:absolute;left:0;top:0;height:1px;background:var(--gold)}
 .led .n{font-family:var(--mono);font-size:11px;text-align:right}
 .led .g{font-family:var(--mono);font-size:10px;color:var(--pink);text-align:right}
-.led.hab div{grid-template-columns:1fr 70px 96px}
-.led.hab .n{color:var(--gold)} .led.hab .g{color:var(--muted)}
+.hc{margin:6px 0 4px}
+.hc .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hc .h b{font-family:var(--display);font-weight:500;font-size:30px;line-height:1}
+.hc svg{width:100%;height:auto;display:block;margin-top:10px;overflow:visible}
+.hc .lg{display:flex;gap:16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+.hc .lg i{display:inline-block;width:14px;height:1px;vertical-align:middle;margin-right:6px}
+.hrs{padding:6px 0 10px}
+.hr{display:grid;grid-template-columns:12px 1fr 50px 58px;align-items:center;gap:10px;padding:8px 0;border:0;border-top:1px solid var(--border);background:none;width:100%;text-align:left;font-size:12.5px;cursor:pointer;color:inherit}
+.hr .dot{width:5px;height:5px;border-radius:50%}
+.hr[aria-pressed="true"] .dot{background:var(--pink)}
+.hr .m{font-family:var(--mono);font-size:11.5px;color:var(--gold);text-align:right}
+.hr .d{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right}
 .up{position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.96);display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease;cursor:pointer}
 .up.show{opacity:1;pointer-events:auto}
 .up b{font-family:var(--display);font-weight:500;font-size:120px;line-height:1;display:block;margin-top:8px}
@@ -188,7 +198,7 @@ const round1 = n => Math.round(n * 10) / 10;
 // Routine history -> XP. The same text is pasted into quest.html (keep both in step).
 const CAP_CODES = ["PSY", "CUL", "KNO", "ECO", "PHY", "LIN", "SOC"];
 const COMBO_TIERS = [[30, 100], [14, 50], [7, 25], [3, 10]];      // [days in a row, +% of the day]
-const HABIT_MARKS = [[7, 30], [30, 150], [100, 500]];             // [days in a row, XP once]
+const INTEREST = 0.01;                                              // a habit's XP grows 1% for each day in a row, no ceiling
 const comboPct = d => (COMBO_TIERS.find(t => d >= t[0]) || [0, 0])[1];
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
@@ -213,52 +223,50 @@ function computeXp(days, schema, rules, today) {
   const give = (bag, xp, split) => { for (const [c, p] of Object.entries(split)) bag[c] = (bag[c] || 0) + xp * p / 100; };
   const workoutIds = [...schema.coreIds, ...schema.bonusIds];
   const habitIds = [...new Set(schema.items.filter(it => !workoutIds.includes(it.id) && !it.optionalProgress && !it.numberInput && !it.recordOnly).map(it => it.id)), "workout"];
-  const run = Object.fromEntries(habitIds.map(h => [h, 0])), best = { ...run }, paid = {};
+  const run = Object.fromEntries(habitIds.map(h => [h, 0])), best = { ...run };
+  const flat = { ...run }, comp = { ...run }, F = Object.fromEntries(habitIds.map(h => [h, [0]])), C = Object.fromEntries(habitIds.map(h => [h, [0]]));
   const dates = Object.keys(days).sort();
-  let total = 0, combo = 0, bestCombo = 0, perfectDays = 0, habitXp = 0, bonusXp = 0, baseXp = 0, todayOut = null;
-  const forged = [];
-  if (!dates.length) return { total: 0, caps, today: null, habits: [], combo: 0, bestCombo: 0, perfectDays: 0, forged };
+  let total = 0, combo = 0, bestCombo = 0, perfectDays = 0, interestXp = 0, bonusXp = 0, baseXp = 0, todayOut = null;
+  if (!dates.length) return { total: 0, caps, today: null, habits: [], combo: 0, bestCombo: 0, perfectDays: 0, first: null };
   for (let iso = dates[0]; iso <= today; iso = addDays(iso, 1)) {
-    const items = days[iso] || {}, { required, optional } = dayRules(schema, iso);
-    const bag = {}; let base = 0;
-    for (const [id, v] of Object.entries(items)) {
-      const r = v === true && ruleOf(id); if (!r) continue;
-      base += r[0]; give(bag, r[0], r[1]);
-    }
+    const items = days[iso] || {}, { required } = dayRules(schema, iso);
     const anyWorkout = workoutIds.some(id => items[id] === true);
-    const perfect = !!days[iso] && required.every(id => items[id] === true) && anyWorkout;
-    if (perfect) { combo++; perfectDays++; bestCombo = Math.max(bestCombo, combo); }
-    else if (iso !== today) combo = 0;            // an unfinished today does not break the combo yet
-    const pPct = perfect ? 50 : 0, cPct = perfect ? comboPct(combo) : 0, mult = 1 + (pPct + cPct) / 100;
-    for (const c in bag) caps[c] += bag[c] * mult;
-    total += base * mult; baseXp += base; bonusXp += base * (mult - 1);
-    // Habit forged: days in a row per item. A day the item was not asked for neither adds nor breaks.
-    const forgedToday = [];
+    // Days in a row per habit. A day the item was not asked for neither adds nor breaks; an unfinished today does not break yet.
     for (const h of habitIds) {
       const done = h === "workout" ? anyWorkout : items[h] === true;
       const asked = h === "workout" || required.includes(h);
       if (done) run[h]++; else if (asked && iso !== today) run[h] = 0;
       best[h] = Math.max(best[h], run[h]);
-      for (const [mark, xp] of HABIT_MARKS) {
-        if (run[h] === mark && done && !paid[h + ":" + mark]) {
-          paid[h + ":" + mark] = iso;
-          const split = h === "workout" ? { PHY: 80, PSY: 20 } : (ruleOf(h) || [0, { PSY: 100 }])[1];
-          give(caps, xp, split); total += xp; habitXp += xp;
-          forged.push({ id: h, mark, xp, date: iso }); forgedToday.push({ id: h, mark, xp });
-        }
+    }
+    const bag = {}, ibag = {}; let base = 0, interest = 0;
+    for (const [id, v] of Object.entries(items)) {
+      const r = v === true && ruleOf(id); if (!r) continue;
+      base += r[0]; give(bag, r[0], r[1]);
+      const h = workoutIds.includes(id) ? "workout" : id;
+      if (h in run) {                             // interest on top of the item's own XP
+        const add = r[0] * run[h] * INTEREST;
+        interest += add; give(ibag, add, r[1]); flat[h] += r[0]; comp[h] += r[0] + add;
       }
     }
-    if (iso === today) todayOut = { base, perfect, perfectXp: base * pPct / 100, comboXp: base * cPct / 100, forged: forgedToday,
-      xp: base * mult + forgedToday.reduce((n, f) => n + f.xp, 0), caps: Object.fromEntries(Object.entries(bag).map(([c, v]) => [c, v * mult])),
+    for (const h of habitIds) { F[h].push(flat[h]); C[h].push(comp[h]); }
+    const perfect = !!days[iso] && required.every(id => items[id] === true) && anyWorkout;
+    if (perfect) { combo++; perfectDays++; bestCombo = Math.max(bestCombo, combo); }
+    else if (iso !== today) combo = 0;
+    const pPct = perfect ? 50 : 0, cPct = perfect ? comboPct(combo) : 0, mult = 1 + (pPct + cPct) / 100;
+    for (const c in bag) caps[c] += bag[c] * mult + (ibag[c] || 0);
+    total += base * mult + interest; baseXp += base; bonusXp += base * (mult - 1); interestXp += interest;
+    if (iso === today) todayOut = { base, perfect, perfectXp: base * pPct / 100, comboXp: base * cPct / 100, interest,
+      xp: base * mult + interest, caps: Object.fromEntries(Object.entries(bag).map(([c, v]) => [c, v * mult + (ibag[c] || 0)])),
       done: required.filter(id => items[id] === true).length + (anyWorkout ? 1 : 0), of: required.length + 1 };
   }
-  const habits = habitIds.map(h => ({ id: h, run: run[h], best: best[h], next: (HABIT_MARKS.find(m => m[0] > run[h]) || [null])[0] }));
-  return { total, caps, today: todayOut, habits, combo, bestCombo, perfectDays, forged, baseXp, bonusXp, habitXp };
+  const habits = habitIds.map(h => ({ id: h, run: run[h], best: best[h], mult: 1 + run[h] * INTEREST, flat: flat[h], comp: comp[h], F: F[h], C: C[h] }));
+  return { total, caps, today: todayOut, habits, combo, bestCombo, perfectDays, baseXp, bonusXp, interestXp, first: dates[0] };
 }
 // ---------- end of XP engine ----------
 
 let user = null, stats = {}, config = null, done = {}, hidden = {}, openId = null, routineDays = {}, schema = null;
 const openDetails = {};
+let habitSel = null;                       // null = all habits together; an id = that habit's curve
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -327,16 +335,28 @@ function render() {
       <div><span>Routine · ${t.done} / ${t.of}</span><span>${Math.round(t.base)}</span></div>
       <div class="${t.perfect ? "on" : "off"}"><span>Perfect day</span><span>${t.perfect ? "+" + Math.round(t.perfectXp) : "+50% at 100%"}</span></div>
       <div class="${t.comboXp ? "on" : "off"}"><span>Combo · ${rx.combo} ${rx.combo === 1 ? "day" : "days"}</span><span>${t.comboXp ? "+" + Math.round(t.comboXp) : ifPerfect && !t.perfect ? "+" + ifPerfect + "% if today is perfect" : nt ? "+" + nt[1] + "% at " + nt[0] + " days" : ""}</span></div>
-      ${t.forged.map(f => `<div class="on"><span>Habit forged · ${esc(habitLabel(f.id))} · ${f.mark} days</span><span>+${f.xp}</span></div>`).join("")}
+      <div class="${t.interest ? "on" : "off"}"><span>Habit interest</span><span>${t.interest ? "+" + Math.round(t.interest) : "+1% a day in a row"}</span></div>
     </div>`;
   }
   const ledger = CAP_CODES.map(c => {
     const cl = Math.floor(Math.sqrt(caps[c] / 10)), clo = cl * cl * 10, chi = (cl + 1) * (cl + 1) * 10;
     return `<div><span>${CAP_NAME[c]}</span><span class="tr"><i style="width:${((caps[c] - clo) / (chi - clo) * 100).toFixed(0)}%"></i></span><span class="n">${cl}</span><span class="g">${gain(c) ? "+" + gain(c) : ""}</span></div>`;
   }).join("");
+  // Habits: one curve for all of them, or for the one tapped. Gold is XP with interest, grey the same days without.
   const habits = rx ? [...rx.habits].sort((a, b) => b.run - a.run) : [];
-  const alive = habits.filter(h => h.run >= 7).length;
-  const habitRows = habits.map(h => `<div><span>${esc(habitLabel(h.id))}</span><span class="n">${h.run} ${h.run === 1 ? "day" : "days"}</span><span class="g">${h.next ? "+" + HABIT_MARKS.find(m => m[0] === h.next)[1] + " in " + (h.next - h.run) : "all forged"}</span></div>`).join("");
+  const strong = habits.filter(h => h.mult >= 1.5).length;
+  const one = habits.find(h => h.id === habitSel);
+  const sumOf = k => { const n = habits.length ? habits[0][k].length : 0; return Array.from({ length: n }, (_, i) => habits.reduce((v, h) => v + h[k][i], 0)); };
+  const cF = one ? one.F : sumOf("F"), cC = one ? one.C : sumOf("C"), flat = cF[cF.length - 1] || 0, comp = cC[cC.length - 1] || 0;
+  const W = 340, Hh = 130, mx = Math.max(comp, 1);
+  const line = arr => arr.map((v, i) => `${i ? "L" : "M"}${(i / Math.max(1, arr.length - 1) * W).toFixed(1)},${(Hh - v / mx * Hh).toFixed(1)}`).join("");
+  const chart = habits.length ? `<div class="hc"><div class="h"><div><div class="eyebrow">${one ? esc(habitLabel(one.id)) + " · " + one.run + " days · ×" + one.mult.toFixed(2) : "All habits"}</div><b>+${Math.round(comp - flat).toLocaleString()}</b> <span class="muted" style="font-size:12px">XP from interest</span></div>
+      <div class="num muted" style="font-size:11px;text-align:right">${Math.round(comp).toLocaleString()} earned<br>${Math.round(flat).toLocaleString()} without</div></div>
+    <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="XP with and without interest"><line x1="0" y1="${Hh}" x2="${W}" y2="${Hh}" stroke="#232328"/>
+      <path d="${line(cF)}" fill="none" stroke="#3a3a41"/><path d="${line(cC)}L${W},${Hh}L0,${Hh}Z" fill="rgba(214,182,126,.06)"/><path d="${line(cC)}" fill="none" stroke="#d6b67e" stroke-width="1.2"/>
+      <circle cx="${W}" cy="${(Hh - comp / mx * Hh).toFixed(1)}" r="2.5" fill="#d6b67e"/></svg>
+    <div class="lg"><span><i style="background:#d6b67e"></i>WITH INTEREST</span><span><i style="background:#3a3a41"></i>WITHOUT</span><span style="margin-left:auto">SINCE ${esc(rx.first)}</span></div></div>` : "";
+  const habitRows = habits.map(h => `<button class="hr" aria-pressed="${h.id === habitSel}" data-habit="${esc(h.id)}"><span class="dot"></span><span>${esc(habitLabel(h.id))}</span><span class="m">×${h.mult.toFixed(2)}</span><span class="d">${h.run} d</span></button>`).join("");
   $("head").innerHTML = `
     <div class="lv"><div><div class="eyebrow">Level</div><b>${L}</b></div>
       <div class="r"><div class="eyebrow">${esc(p.klass)}</div><div class="name">${esc(p.name)}</div><div class="num muted" style="font-size:11px;margin-top:4px">${xp.toLocaleString()} XP</div></div></div>
@@ -344,7 +364,7 @@ function render() {
     <div class="under"><span class="num muted">${(hi - xp).toLocaleString()} to level ${L + 1}</span>${t ? `<span class="num pink">+${Math.round(t.xp)} today</span>` : ""}</div>
     ${sum}
     <details class="caps" data-k="caps" ${openDetails.caps ? "open" : ""}><summary><span>Seven capitals</span><span class="mv">${movers}</span><span class="c">▾</span></summary><div class="led">${ledger}</div></details>
-    ${rx ? `<details class="caps" data-k="habits" ${openDetails.habits ? "open" : ""}><summary><span>Habits</span><span class="mv gold">${alive} past 7 days</span><span class="c">▾</span></summary><div class="led hab">${habitRows}</div></details>` : ""}
+    ${rx ? `<details class="caps" data-k="habits" ${openDetails.habits ? "open" : ""}><summary><span>Habits</span><span class="mv gold">${strong} at ×1.50 or more</span><span class="c">▾</span></summary>${chart}<div class="hrs">${habitRows}</div></details>` : ""}
     ${p.one ? `<div class="one">${esc(p.one)}</div>` : ""}`;
 
   try {
@@ -427,6 +447,11 @@ $("road").addEventListener("toggle", ev => {
 }, true);
 
 $("head").addEventListener("toggle", ev => { if (ev.target.matches("details.caps")) openDetails[ev.target.dataset.k] = ev.target.open; }, true);
+$("head").addEventListener("click", ev => {
+  const b = ev.target.closest("button.hr"); if (!b) return;
+  habitSel = habitSel === b.dataset.habit ? null : b.dataset.habit;
+  openDetails.habits = true; render();
+});
 $("up").onclick = () => $("up").classList.remove("show");
 
 $("signin-btn").onclick = async () => {
