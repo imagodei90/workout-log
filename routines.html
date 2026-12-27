@@ -1358,8 +1358,27 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", flushPendingSave);
 
+// Odyssey applies the same 100% rule to past days, so it needs this page's item list and optional days.
+// Written to Firestore only when the list changes.
+async function exportSchemaForOdyssey() {
+  try {
+    const pick = ({ id, label, startDate, endDate, optionalProgress, numberInput, recordOnly }) =>
+      JSON.parse(JSON.stringify({ id, label, startDate, endDate, optionalProgress, numberInput, recordOnly }));
+    const out = {
+      items: SCHEMA.items.map(pick), coreIds: CORE_WORKOUT_IDS, bonusIds: BONUS_WORKOUT_IDS,
+      dayOptional: Object.fromEntries(Object.entries(DAY_OPTIONAL_ITEMS).map(([k, v]) => [k, [...v]])),
+      dateOptional: DATE_OPTIONAL_ITEMS,
+    };
+    const key = "odyssey-schema:" + currentUser.uid, sig = JSON.stringify(out);
+    if (localStorage.getItem(key) === sig) return;
+    await setDoc(doc(db, "users", currentUser.uid, "quest", "routine_schema"), Object.assign({}, out, { updatedAt: serverTimestamp() }));
+    localStorage.setItem(key, sig);
+  } catch (err) { /* Odyssey keeps its last copy */ }
+}
+
 async function refreshStreakAndHeatmap(rebuild = true) {
   if (!currentUser) return;
+  if (rebuild) exportSchemaForOdyssey();
   const today = isoToday();
   if (rebuild) {
     // One query for the whole history: the heatmap defaults to all time, and the
