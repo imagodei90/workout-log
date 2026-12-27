@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-27 16:02",
- "count": 2254,
- "total_seconds": 89700,
- "total_mb": 346.7,
+ "generated": "2026-12-27 16:16",
+ "count": 2255,
+ "total_seconds": 89741,
+ "total_mb": 346.9,
  "sources": [
   "Colloquial",
   "Dictionary",
@@ -117,6 +117,15 @@
    "seconds": 39,
    "bytes": 159020,
    "hash": "0175cc783ceb"
+  },
+  {
+   "slug": "arms-length",
+   "term": "arm's length",
+   "source": "Colloquial",
+   "file": "audio/arms-length.mp3",
+   "seconds": 41,
+   "bytes": 164204,
+   "hash": "b5c4530eec7d"
   },
   {
    "slug": "as-a-man-sows-so-he-shall-reap",
