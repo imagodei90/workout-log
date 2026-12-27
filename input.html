@@ -359,7 +359,7 @@
     Saved to Firestore → PC picks up within 15 min → archive + dashboard updated.
   </p>
   <p class="hint" id="hint-run" hidden>
-    Paste Strava/Watch summary OR upload a Strava screenshot below.<br>
+    Paste Strava/Watch summary OR upload a Strava / Nike Run Club screenshot below.<br>
     Required: date + distance (km) + duration (MM:SS).
   </p>
   <p class="hint" id="hint-flight" hidden>
@@ -702,6 +702,88 @@ function ocrToInbodyFields(text) {
   return cleaned;
 }
 
+// === Nike Run Club screenshots ===
+// Values sit above pale grey labels, and pace is written 6'27". One OCR pass
+// misses the grey date line, so a second high-contrast pass is merged in.
+const NRC_PACE = /(\d{1,2})\s*['’‘`´]\s*(\d{2})\s*(?:["”“″]|['’‘`´]{1,2})/;
+
+function isNrcText(text) {
+  return NRC_PACE.test(text) && !/\/\s*km/i.test(text);
+}
+
+function highContrastImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height), d = px.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] < 200 ? 0 : 255;
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      g.putImageData(px, 0, 0);
+      URL.revokeObjectURL(url);
+      resolve(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Image load failed")); };
+    img.src = url;
+  });
+}
+
+// "Today - 3:28 PM", "Thursday - 6:02 AM", "Dec 17, 2026 - 5:57 AM", "12/17/26 - 5:57 AM"
+function nrcDateLine(text, base) {
+  const MON = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  const DAY = ["sun","mon","tue","wed","thu","fri","sat"];
+  const re = /(today|yesterday|(?:sun|mon|tues|wednes|thurs|fri|satur)day|[a-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—~]+\s*(\d{1,2}):(\d{2})\s*([ap])?\.?m?/i;
+  const m = text.match(re);
+  if (!m) return "";
+  const w = m[1].toLowerCase();
+  let d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  let x;
+  if (w === "yesterday") d.setDate(d.getDate() - 1);
+  else if ((x = w.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) {
+    d = new Date(x[3].length === 2 ? 2000 + +x[3] : +x[3], x[1] - 1, +x[2]);
+  } else if ((x = w.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/))) {
+    const mi = MON.indexOf(x[1]);
+    if (mi < 0) return "";
+    d = new Date(+x[3], mi, +x[2]);
+  } else if (w !== "today") {
+    d.setDate(d.getDate() - (((d.getDay() - DAY.indexOf(w.slice(0, 3)) + 7) % 7) || 7));
+  }
+  let hh = +m[2];
+  const ap = (m[4] || "").toLowerCase();
+  if (ap === "p" && hh < 12) hh += 12;
+  if (ap === "a" && hh === 12) hh = 0;
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+    + ` ${String(hh).padStart(2, "0")}:${m[3]}`;
+}
+
+function nrcToRun(plain, contrast, base) {
+  const all = plain + "\n" + contrast;
+  const warn = [];
+  const row = all.match(new RegExp(NRC_PACE.source + "\\s+(\\d{1,2}:\\d{2}(?::\\d{2})?)(?:\\s+(\\d{1,2},\\d{3}|\\d{1,4})\\b)?"));
+  if (!row) return null;
+  const pace = +row[1] + row[2] / 60;
+  const t = row[3].split(":").map(Number);
+  const mins = t.length === 3 ? t[0] * 60 + t[1] + t[2] / 60 : t[0] + t[1] / 60;
+  // Distance must agree with time / pace, which also rules out the map's "1 km" pins.
+  const expect = mins / pace;
+  let dist = (all.match(/\d{1,3}[.,]\d{1,2}(?!\d)/g) || []).map(v => v.replace(",", "."))
+    .find(v => Math.abs(v - expect) <= Math.max(0.03, expect * 0.01));
+  if (!dist) { dist = expect.toFixed(2); warn.push("distance calculated from time ÷ pace"); }
+  const parts = [`${dist} km`, row[3], `${+row[1]}:${row[2]}/km`];
+  const r2 = all.match(/\d+\s*m\s+(\d{1,3})\b[^\d\n]*\s(\d{2,3})\b/);  // elevation, HR, cadence
+  if (r2 && +r2[1] >= 60) parts.push(`${r2[1]} bpm`);                 // 0 = no sensor
+  if (row[4]) parts.push(`${row[4].replace(",", "")} kcal`);
+  const date = nrcDateLine(all, base);
+  if (!date) warn.push("add the date on the first line");
+  return { text: [date, parts.join("  ")].filter(Boolean).join("\n"), warn };
+}
+
 async function runOCR(file) {
   const status = document.getElementById("photo-status");
   const setStatus = (txt, cls) => {
@@ -734,12 +816,22 @@ async function runOCR(file) {
       const filled = Object.keys(fields).length;
       setStatus(filled > 0 ? `✓ Extracted ${filled} field${filled > 1 ? 's' : ''} — review & submit` : "No fields — edit manually", filled > 0 ? "done" : "error");
     } else {
-      const runText = ocrToRunText(rawOcr);
+      let nrc = null;
+      if (isNrcText(rawOcr)) {
+        setStatus("Reading Nike Run Club screen...", "processing");
+        const second = await T.recognize(await highContrastImage(file), "eng");
+        const hc = (second.data.text || "").trim();
+        document.getElementById("ocr-raw").textContent = rawOcr + "\n\n--- high contrast ---\n" + hc;
+        // "Today" means the day the screenshot was taken, when the file still knows it
+        nrc = nrcToRun(rawOcr, hc, new Date(file.lastModified || Date.now()));
+      }
+      const runText = nrc ? nrc.text : ocrToRunText(rawOcr);
       const ta = document.getElementById("workout-text");
       const parsed = runText.trim();
       if (parsed) {
         ta.value = parsed;
-        setStatus("✓ Extracted — review & submit", "done");
+        if (nrc && nrc.warn.length) setStatus("Check: " + nrc.warn.join(", "), "error");
+        else setStatus("✓ Extracted — review & submit", "done");
       } else {
         ta.value = rawOcr;
         setStatus("Auto-parse failed — edit manually", "error");
