@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="theme-color" content="#0a0a0a">
-<title>Lexicon Audio</title>
+<title>Lexicon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0a0a0a; --card: #111114; --card2: #18181b; --surface: #111; --surface-2: #161616;
@@ -204,24 +205,32 @@
     letter-spacing: 0.05em; white-space: nowrap; }
   .nav-pop a:hover { background: var(--surface-2, #161616); color: var(--text); }
   .nav-pop a.active { color: var(--text); }
+  /* Shared header (same on every tab): page name, Input as a plus button, five tabs in a fixed order */
+  .lh { margin: 0 0 14px; }
+  .lh-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .lh .lh-title { font-family: "Cormorant Garamond", "Noto Serif KR", Georgia, serif; font-weight: 500; font-size: 30px;
+    line-height: 1.1; letter-spacing: 0; text-transform: none; margin: 0; padding: 0; color: var(--text, #fafafa); }
+  .lh-plus { width: 32px; height: 32px; border: 1px solid #3a3a41; border-radius: 50%; display: grid; place-content: center;
+    font: 400 18px/1 'JetBrains Mono', monospace; color: var(--text, #fafafa); text-decoration: none; flex: none; }
+  .lh-plus:hover, .lh-plus.cur { border-color: #FF1A8C; color: #FF1A8C; }
+  .lh-tabs { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border, #1f1f23); margin-top: 10px; }
+  .lh-tabs::-webkit-scrollbar { display: none; }
+  .lh-tabs a { font: 400 11px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: var(--muted, #71717a); text-decoration: none;
+    padding: 9px 0 8px; border-bottom: 1px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .lh-tabs a:hover { color: var(--text, #fafafa); }
+  .lh-tabs a.cur { color: var(--text, #fafafa); border-bottom-color: #FF1A8C; }
+  .lh-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .lh-tool { font: 400 10px/1 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: var(--muted, #71717a); background: none;
+    border: 1px solid var(--border, #1f1f23); border-radius: 99px; padding: 6px 10px; cursor: pointer; }
+  .lh-tool:hover { color: var(--text, #fafafa); }
 </style>
 </head>
 <body>
 
-<nav>
-  <h1>Lexicon Audio</h1>
-  <div class="nav-links">
-      <details class="nav-menu"><summary>LEXICON</summary>
-        <div class="nav-pop">
-        <a href="../">WORKOUT</a>
-        <a href="../capital.html">CAPITAL</a>
-        <a href="../quest.html">ODYSSEY</a>
-        </div>
-      </details>
-      <a href="../routines.html" class="nav-link">ROUTINE</a>
-      <a href="../input.html" class="nav-link">INPUT</a>
-    </div>
-</nav>
+<header class="lh">
+  <div class="lh-row"><h1 class="lh-title">Lexicon</h1><a class="lh-plus" href="../input.html" aria-label="Input" title="Input">+</a></div>
+  <div class="lh-tabs" role="navigation"><a href="../quest.html">ODYSSEY</a><a href="../routines.html">ROUTINE</a><a href="../">WORKOUT</a><a href="../capital.html">CAPITAL</a><a href="./" class="cur" aria-current="page">LEXICON</a></div>
+</header>
 
 <div class="sec"><span class="n">LEXICON AUDIO</span><span class="line"></span><span class="r" id="stat">불러오는 중</span></div>
 
