@@ -53,6 +53,37 @@ button:focus-visible,summary:focus-visible{outline:1px solid var(--pink);outline
 .crest div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .crest b{font-family:var(--display);font-weight:500;font-size:34px;line-height:1}
 .name{font-family:var(--display);font-size:32px;line-height:1.05}
+.lv{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.lv b{font-family:var(--display);font-weight:500;font-size:72px;line-height:.85;display:block;margin-top:6px}
+.lv .r{text-align:right}
+.lv .name{font-size:22px;margin-top:2px}
+.hair{height:1px;background:var(--border);margin:16px 0 6px;position:relative}
+.hair i{position:absolute;left:0;top:0;height:1px;background:var(--pink)}
+.under{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+.sum{margin-top:16px;border-top:1px solid var(--border)}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.sum div span:last-child{font-family:var(--mono);font-size:11px;text-align:right}
+.sum .off{color:var(--dim)} .sum .on span:last-child{color:var(--gold)}
+details.caps{border-bottom:1px solid var(--border)}
+.sum + details.caps{margin-top:0} .under + details.caps{margin-top:16px;border-top:1px solid var(--border)}
+details.caps summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:12px}
+details.caps summary::-webkit-details-marker{display:none}
+details.caps summary .c{font-family:var(--mono);font-size:10px;color:var(--muted)}
+details.caps[open] summary .c{transform:rotate(180deg)}
+details.caps summary .mv{font-family:var(--mono);font-size:10.5px;color:var(--pink);margin-left:auto;margin-right:10px;white-space:nowrap}
+details.caps summary .mv.gold{color:var(--muted)}
+.led{padding:2px 0 10px}
+.led div{display:grid;grid-template-columns:96px 1fr 26px 34px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
+.led .tr{height:1px;background:var(--border);position:relative}
+.led .tr i{position:absolute;left:0;top:0;height:1px;background:var(--gold)}
+.led .n{font-family:var(--mono);font-size:11px;text-align:right}
+.led .g{font-family:var(--mono);font-size:10px;color:var(--pink);text-align:right}
+.led.hab div{grid-template-columns:1fr 70px 96px}
+.led.hab .n{color:var(--gold)} .led.hab .g{color:var(--muted)}
+.up{position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.96);display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease;cursor:pointer}
+.up.show{opacity:1;pointer-events:auto}
+.up b{font-family:var(--display);font-weight:500;font-size:120px;line-height:1;display:block;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.up{transition:none}}
 .one{border-left:1px solid var(--gold);padding-left:14px;font-family:var(--display);font-size:19px;line-height:1.35;margin-top:22px;text-wrap:balance}
 
 .road{position:relative;margin-top:34px;padding-left:34px}
@@ -129,12 +160,13 @@ details.side>summary::after{content:' +'} details.side[open]>summary::after{cont
   <div class="foot"><span><span id="built"></span> <button id="restore-btn" hidden></button></span><span><span id="user-email"></span> · <button id="signout-btn">Sign out</button></span></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="up" id="up"><div><div class="eyebrow">Level</div><b id="up-n"></b></div></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteField, serverTimestamp }
+import { getFirestore, doc, getDoc, getDocs, collection, setDoc, deleteField, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -152,13 +184,94 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const round1 = n => Math.round(n * 10) / 10;
 
-let user = null, stats = {}, config = null, done = {}, hidden = {}, openId = null;
+// ---------- XP engine ----------
+// Routine history -> XP. The same text is pasted into quest.html (keep both in step).
+const CAP_CODES = ["PSY", "CUL", "KNO", "ECO", "PHY", "LIN", "SOC"];
+const COMBO_TIERS = [[30, 100], [14, 50], [7, 25], [3, 10]];      // [days in a row, +% of the day]
+const HABIT_MARKS = [[7, 30], [30, 150], [100, 500]];             // [days in a row, XP once]
+const comboPct = d => (COMBO_TIERS.find(t => d >= t[0]) || [0, 0])[1];
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+// Port of computeEffectiveProgress in routines.html; the item list and optional days come from the Routine tab's export.
+function dayRules(schema, iso) {
+  const dow = new Date(iso + "T12:00:00Z").getUTCDay();
+  const optional = new Set([...(schema.dayOptional?.[dow] || []), ...(schema.dateOptional?.[iso] || [])]);
+  const required = [];
+  for (const it of schema.items) {
+    if (schema.bonusIds.includes(it.id) || schema.coreIds.includes(it.id)) continue;
+    if (optional.has(it.id)) continue;
+    if (it.startDate && iso < it.startDate) continue;
+    if (it.endDate && iso > it.endDate) continue;
+    if (it.optionalProgress || it.numberInput || it.recordOnly) continue;
+    required.push(it.id);
+  }
+  return { required, optional };
+}
+function computeXp(days, schema, rules, today) {
+  const ruleOf = id => rules.items[id] || (id.startsWith("groom_") ? rules.groom : null);
+  const caps = Object.fromEntries(CAP_CODES.map(c => [c, 0]));
+  const give = (bag, xp, split) => { for (const [c, p] of Object.entries(split)) bag[c] = (bag[c] || 0) + xp * p / 100; };
+  const workoutIds = [...schema.coreIds, ...schema.bonusIds];
+  const habitIds = [...new Set(schema.items.filter(it => !workoutIds.includes(it.id) && !it.optionalProgress && !it.numberInput && !it.recordOnly).map(it => it.id)), "workout"];
+  const run = Object.fromEntries(habitIds.map(h => [h, 0])), best = { ...run }, paid = {};
+  const dates = Object.keys(days).sort();
+  let total = 0, combo = 0, bestCombo = 0, perfectDays = 0, habitXp = 0, bonusXp = 0, baseXp = 0, todayOut = null;
+  const forged = [];
+  if (!dates.length) return { total: 0, caps, today: null, habits: [], combo: 0, bestCombo: 0, perfectDays: 0, forged };
+  for (let iso = dates[0]; iso <= today; iso = addDays(iso, 1)) {
+    const items = days[iso] || {}, { required, optional } = dayRules(schema, iso);
+    const bag = {}; let base = 0;
+    for (const [id, v] of Object.entries(items)) {
+      const r = v === true && ruleOf(id); if (!r) continue;
+      base += r[0]; give(bag, r[0], r[1]);
+    }
+    const anyWorkout = workoutIds.some(id => items[id] === true);
+    const perfect = !!days[iso] && required.every(id => items[id] === true) && anyWorkout;
+    if (perfect) { combo++; perfectDays++; bestCombo = Math.max(bestCombo, combo); }
+    else if (iso !== today) combo = 0;            // an unfinished today does not break the combo yet
+    const pPct = perfect ? 50 : 0, cPct = perfect ? comboPct(combo) : 0, mult = 1 + (pPct + cPct) / 100;
+    for (const c in bag) caps[c] += bag[c] * mult;
+    total += base * mult; baseXp += base; bonusXp += base * (mult - 1);
+    // Habit forged: days in a row per item. A day the item was not asked for neither adds nor breaks.
+    const forgedToday = [];
+    for (const h of habitIds) {
+      const done = h === "workout" ? anyWorkout : items[h] === true;
+      const asked = h === "workout" || required.includes(h);
+      if (done) run[h]++; else if (asked && iso !== today) run[h] = 0;
+      best[h] = Math.max(best[h], run[h]);
+      for (const [mark, xp] of HABIT_MARKS) {
+        if (run[h] === mark && done && !paid[h + ":" + mark]) {
+          paid[h + ":" + mark] = iso;
+          const split = h === "workout" ? { PHY: 80, PSY: 20 } : (ruleOf(h) || [0, { PSY: 100 }])[1];
+          give(caps, xp, split); total += xp; habitXp += xp;
+          forged.push({ id: h, mark, xp, date: iso }); forgedToday.push({ id: h, mark, xp });
+        }
+      }
+    }
+    if (iso === today) todayOut = { base, perfect, perfectXp: base * pPct / 100, comboXp: base * cPct / 100, forged: forgedToday,
+      xp: base * mult + forgedToday.reduce((n, f) => n + f.xp, 0), caps: Object.fromEntries(Object.entries(bag).map(([c, v]) => [c, v * mult])),
+      done: required.filter(id => items[id] === true).length + (anyWorkout ? 1 : 0), of: required.length + 1 };
+  }
+  const habits = habitIds.map(h => ({ id: h, run: run[h], best: best[h], next: (HABIT_MARKS.find(m => m[0] > run[h]) || [null])[0] }));
+  return { total, caps, today: todayOut, habits, combo, bestCombo, perfectDays, forged, baseXp, bonusXp, habitXp };
+}
+// ---------- end of XP engine ----------
+
+let user = null, stats = {}, config = null, done = {}, hidden = {}, openId = null, routineDays = {}, schema = null;
+const openDetails = {};
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 1800);
 }
 const msId = m => m.id || m.t;
+const CAP_NAME = { PSY: "Psychological", CUL: "Cultural", KNO: "Knowledge", ECO: "Economic", PHY: "Physical", LIN: "Linguistic", SOC: "Social" };
+const CAP_OF = { Physical: "PHY", Psychological: "PSY", Cultural: "CUL", Knowledge: "KNO", Economic: "ECO", Linguistic: "LIN", Social: "SOC", Career: "ECO", Family: "SOC" };
+function habitLabel(id) {
+  if (id === "workout") return "Workout";
+  const it = ((schema && schema.items) || []).find(x => x.id === id);
+  return (it ? it.label : id) + (/_am$/.test(id) ? " (am)" : /_pm$/.test(id) ? " (pm)" : "");
+}
 function todayIso() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
@@ -194,15 +307,51 @@ function status(q) {
 function render() {
   const quests = config.quests || [];
   const st = Object.fromEntries(quests.map(q => [q.id, status(q)]));
-  // XP: 10 per active day, 5 per km run, 1 per Lexicon card, plus each cleared quest's XP.
-  const xp = Math.round((stats.active_days || 0) * 10 + (stats.run_km || 0) * 5 + (stats.lexicon || 0)
-    + quests.reduce((n, q) => n + (st[q.id].cleared ? (q.xp || 0) : 0), 0));
+  // XP per capital. Routine ticks (with their bonuses) come from the engine above; the rest is as before:
+  // 10 per day with a run or a lift and 5 per km run (Physical), 1 per Lexicon card (Linguistic), and each cleared quest's XP.
+  const rx = schema && config.xp ? computeXp(routineDays, schema, config.xp, todayIso()) : null;
+  const caps = Object.fromEntries(CAP_CODES.map(c => [c, rx ? rx.caps[c] : 0]));
+  caps.PHY += (stats.active_days || 0) * 10 + (stats.run_km || 0) * 5;
+  caps.LIN += stats.lexicon || 0;
+  for (const q of quests) if (st[q.id].cleared) caps[CAP_OF[q.cap] || "PSY"] += q.xp || 0;
+  const xp = Math.round(CAP_CODES.reduce((n, c) => n + caps[c], 0));
   const L = Math.floor(Math.sqrt(xp / 10)), lo = L * L * 10, hi = (L + 1) * (L + 1) * 10, pct = (xp - lo) / (hi - lo);
-  const p = config.player || {};
+  const p = config.player || {}, t = rx && rx.today;
+  const gain = c => Math.round((t && t.caps[c]) || 0);
+  const movers = CAP_CODES.filter(gain).sort((a, b) => gain(b) - gain(a)).slice(0, 3).map(c => `${c} +${gain(c)}`).join("  ");
+  const nextTier = d => [...COMBO_TIERS].reverse().find(x => x[0] > d);
+  let sum = "";
+  if (t) {
+    const ifPerfect = comboPct(rx.combo + 1), nt = nextTier(rx.combo);
+    sum = `<div class="sum">
+      <div><span>Routine · ${t.done} / ${t.of}</span><span>${Math.round(t.base)}</span></div>
+      <div class="${t.perfect ? "on" : "off"}"><span>Perfect day</span><span>${t.perfect ? "+" + Math.round(t.perfectXp) : "+50% at 100%"}</span></div>
+      <div class="${t.comboXp ? "on" : "off"}"><span>Combo · ${rx.combo} ${rx.combo === 1 ? "day" : "days"}</span><span>${t.comboXp ? "+" + Math.round(t.comboXp) : ifPerfect && !t.perfect ? "+" + ifPerfect + "% if today is perfect" : nt ? "+" + nt[1] + "% at " + nt[0] + " days" : ""}</span></div>
+      ${t.forged.map(f => `<div class="on"><span>Habit forged · ${esc(habitLabel(f.id))} · ${f.mark} days</span><span>+${f.xp}</span></div>`).join("")}
+    </div>`;
+  }
+  const ledger = CAP_CODES.map(c => {
+    const cl = Math.floor(Math.sqrt(caps[c] / 10)), clo = cl * cl * 10, chi = (cl + 1) * (cl + 1) * 10;
+    return `<div><span>${CAP_NAME[c]}</span><span class="tr"><i style="width:${((caps[c] - clo) / (chi - clo) * 100).toFixed(0)}%"></i></span><span class="n">${cl}</span><span class="g">${gain(c) ? "+" + gain(c) : ""}</span></div>`;
+  }).join("");
+  const habits = rx ? [...rx.habits].sort((a, b) => b.run - a.run) : [];
+  const alive = habits.filter(h => h.run >= 7).length;
+  const habitRows = habits.map(h => `<div><span>${esc(habitLabel(h.id))}</span><span class="n">${h.run} ${h.run === 1 ? "day" : "days"}</span><span class="g">${h.next ? "+" + HABIT_MARKS.find(m => m[0] === h.next)[1] + " in " + (h.next - h.run) : "all forged"}</span></div>`).join("");
   $("head").innerHTML = `
-    <div class="who"><div class="crest"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="#232328"/><circle cx="60" cy="60" r="56" fill="none" stroke="#FF1A8C" stroke-width="1.5" transform="rotate(-90 60 60)" stroke-dasharray="352" stroke-dashoffset="${(352 * (1 - pct)).toFixed(0)}"/></svg><div><span class="eyebrow">Level</span><b>${L}</b></div></div>
-      <div><div class="eyebrow">${esc(p.klass)}</div><div class="name">${esc(p.name)}</div><div class="num muted" style="font-size:11px;margin-top:6px">${xp.toLocaleString()} XP · ${(hi - xp).toLocaleString()} to level ${L + 1}</div></div></div>
+    <div class="lv"><div><div class="eyebrow">Level</div><b>${L}</b></div>
+      <div class="r"><div class="eyebrow">${esc(p.klass)}</div><div class="name">${esc(p.name)}</div><div class="num muted" style="font-size:11px;margin-top:4px">${xp.toLocaleString()} XP</div></div></div>
+    <div class="hair"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+    <div class="under"><span class="num muted">${(hi - xp).toLocaleString()} to level ${L + 1}</span>${t ? `<span class="num pink">+${Math.round(t.xp)} today</span>` : ""}</div>
+    ${sum}
+    <details class="caps" data-k="caps" ${openDetails.caps ? "open" : ""}><summary><span>Seven capitals</span><span class="mv">${movers}</span><span class="c">▾</span></summary><div class="led">${ledger}</div></details>
+    ${rx ? `<details class="caps" data-k="habits" ${openDetails.habits ? "open" : ""}><summary><span>Habits</span><span class="mv gold">${alive} past 7 days</span><span class="c">▾</span></summary><div class="led hab">${habitRows}</div></details>` : ""}
     ${p.one ? `<div class="one">${esc(p.one)}</div>` : ""}`;
+
+  try {
+    const seen = +localStorage.getItem("odyssey-level") || 0;
+    if (seen && L > seen) { $("up-n").textContent = L; $("up").classList.add("show"); }
+    localStorage.setItem("odyssey-level", L);
+  } catch (e) {}
 
   const stop = (q, cls) => {
     const s = st[q.id], manual = !s.auto;
@@ -277,6 +426,9 @@ $("road").addEventListener("toggle", ev => {
   if (ev.target.matches("details.side")) try { sessionStorage.setItem("quest-side", ev.target.open ? "1" : "0"); } catch (e) {}
 }, true);
 
+$("head").addEventListener("toggle", ev => { if (ev.target.matches("details.caps")) openDetails[ev.target.dataset.k] = ev.target.open; }, true);
+$("up").onclick = () => $("up").classList.remove("show");
+
 $("signin-btn").onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (err) { toast("Sign in failed: " + err.message); }
@@ -295,6 +447,11 @@ onAuthStateChanged(auth, async u => {
       getDoc(doc(db, "users", u.uid, "quest", "config")),
       getDoc(doc(db, "users", u.uid, "quest", "state")),
       loadStats(),
+      getDocs(collection(db, "users", u.uid, "routines")).then(snap => {
+        routineDays = {};
+        snap.forEach(d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d.id)) routineDays[d.id] = (d.data() || {}).items || {}; });
+      }).catch(() => { routineDays = {}; }),
+      getDoc(doc(db, "users", u.uid, "quest", "routine_schema")).then(d => { schema = d.exists() ? d.data() : null; }).catch(() => { schema = null; }),
     ]);
     config = c.exists() ? c.data() : null;
     done = (s.exists() && s.data().done) || {};
