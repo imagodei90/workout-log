@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Quest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Quest tab: level ring and One Thing on top, then one road from cleared milestones to the ending.
+   This file holds no quest text. Names and notes load from Firestore after sign-in. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0a0a; --surface:#111114; --surface-2:#161616; --border:#232328; --text:#f5f4f2; --muted:#7c7b82;
+  --pink:#FF1A8C; --gold:#d6b67e; --dim:#3a3a41;
+  --display:"Cormorant Garamond","Noto Serif KR",Georgia,serif;
+  --body:"Manrope","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.5;padding:16px;max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:1px solid var(--pink);outline-offset:2px}
+.nav-top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 16px;border-bottom:1px solid var(--border);margin-bottom:22px}
+.nav-top h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.nav-links{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px;position:relative}
+.nav-link{padding:6px 12px;font-size:11px;font-family:var(--mono);color:var(--muted);text-decoration:none;border-radius:6px;letter-spacing:.05em;white-space:nowrap}
+.nav-link:hover{color:var(--text)}
+.nav-menu{position:relative}
+.nav-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:11px;font-family:var(--mono);letter-spacing:.05em;border-radius:6px;background:var(--surface);color:var(--text);white-space:nowrap}
+.nav-menu>summary::-webkit-details-marker{display:none}
+.nav-menu>summary::after{content:'▾';font-size:9px;opacity:.6}
+.nav-pop{position:absolute;top:calc(100% + 6px);left:0;min-width:152px;z-index:60;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.nav-pop a{display:block;padding:8px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:11px;font-family:var(--mono);letter-spacing:.05em;white-space:nowrap}
+.nav-pop a:hover{background:var(--surface-2);color:var(--text)}
+
+.center{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:var(--muted)}
+.center h2{font-family:var(--display);font-weight:500;font-size:30px;color:var(--text)}
+.signin-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#111;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .pink{color:var(--pink)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink)}
+
+.who{display:flex;gap:18px;align-items:center}
+.crest{width:92px;height:92px;position:relative;flex:none}
+.crest svg{width:100%;height:100%}
+.crest div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.crest b{font-family:var(--display);font-weight:500;font-size:34px;line-height:1}
+.name{font-family:var(--display);font-size:32px;line-height:1.05}
+.one{border-left:1px solid var(--gold);padding-left:14px;font-family:var(--display);font-size:19px;line-height:1.35;margin-top:22px;text-wrap:balance}
+
+.road{position:relative;margin-top:34px;padding-left:34px}
+.road::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:1px;background:var(--border)}
+.road .past{position:absolute;left:10px;top:6px;width:1px;background:var(--gold)}
+.act{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:6px 0 16px}
+.stop{position:relative;padding:0 0 22px;display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer}
+.stop::before{content:"";position:absolute;left:-29px;top:6px;width:11px;height:11px;border-radius:50%;border:1px solid var(--dim);background:var(--bg)}
+.stop:disabled{color:inherit}
+.stop.done{cursor:default}
+.stop.done.manual{cursor:pointer}
+.stop.done::before{background:var(--gold);border-color:var(--gold)}
+.stop.gate::before{border-radius:0;transform:rotate(45deg);border-color:var(--pink)}
+.stop.end{cursor:default}
+.stop.end::before{border-color:var(--gold);width:15px;height:15px;left:-31px}
+.stop .t{font-family:var(--display);font-size:20px;line-height:1.25;display:block}
+.stop.done .t{color:var(--gold)}
+.stop small{color:var(--muted);font-size:12px;display:block}
+.stop .bar{margin-top:8px;max-width:320px}
+.stop .act-btn{display:none;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:5px 12px;width:max-content}
+.stop.open .act-btn{display:block}
+.here{position:relative;margin:4px 0 26px;padding:12px 14px;border:1px solid var(--pink);background:var(--surface)}
+.here::before{content:"";position:absolute;left:-30px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 5px rgba(255,26,140,.18)}
+.here b{font-family:var(--display);font-weight:500;font-size:22px;display:block}
+details.side{margin:0 0 8px}
+details.side>summary{list-style:none;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:6px 0 16px}
+details.side>summary::-webkit-details-marker{display:none}
+details.side>summary::after{content:' +'} details.side[open]>summary::after{content:' −'}
+.foot{margin-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav-top">
+  <h1>Quest</h1>
+  <div class="nav-links">
+      <details class="nav-menu"><summary>QUEST</summary>
+        <div class="nav-pop">
+        <a href="capital.html">CAPITAL</a>
+        <a href="lexicon/">LEXICON</a>
+        <a href="input.html">INPUT</a>
+        </div>
+      </details>
+      <a href="routines.html" class="nav-link">ROUTINE</a>
+      <a href="./" class="nav-link">WORKOUT</a>
+    </div>
+</nav>
+
+<div id="loading" class="center">Loading...</div>
+
+<div id="login-screen" class="center" hidden>
+  <h2>Quest</h2>
+  <p>Sign in with Google to load your quests.</p>
+  <button class="signin-btn" id="signin-btn">Sign in with Google</button>
+</div>
+
+<div id="main-screen" hidden>
+  <div id="head"></div>
+  <div class="road" id="road"></div>
+  <div class="foot"><span id="built"></span><span><span id="user-email"></span> · <button id="signout-btn">Sign out</button></span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteField, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCmo9gyAFNfRaSR0GdyJ2BmamhpzfYuQGE",
+  authDomain: "routine-log-7d91b.firebaseapp.com",
+  projectId: "routine-log-7d91b",
+  storageBucket: "routine-log-7d91b.firebasestorage.app",
+  messagingSenderId: "271884499594",
+  appId: "1:271884499594:web:12217347b04ab2448d8b73",
+});
+const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const round1 = n => Math.round(n * 10) / 10;
+
+let user = null, stats = {}, config = null, done = {}, openId = null;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+function todayIso() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+async function loadStats() {
+  try { stats = (await (await fetch("version.json", { cache: "no-store" })).json()).quest || {}; } catch (e) { stats = {}; }
+  try {
+    const lex = await (await fetch("lexicon/index.json", { cache: "no-store" })).json();
+    stats.lexicon = (lex.entries || lex).length;
+  } catch (e) { stats.lexicon = null; }
+}
+
+// A quest with a metric clears itself when the number reaches the target. The rest are marked by hand.
+function status(q) {
+  const v = q.metric ? stats[q.metric] : null;
+  const tracked = v != null && q.target;
+  if (tracked && v >= q.target) return { cleared: true, auto: true, v };
+  if (done[q.id]) return { cleared: true, auto: false, date: done[q.id], v };
+  return { cleared: false, tracked, v, left: tracked ? 1 - v / q.target : 2 };
+}
+
+function render() {
+  const quests = config.quests || [];
+  const st = Object.fromEntries(quests.map(q => [q.id, status(q)]));
+  // XP: 10 per active day, 5 per km run, 1 per Lexicon card, plus each cleared quest's XP.
+  const xp = Math.round((stats.active_days || 0) * 10 + (stats.run_km || 0) * 5 + (stats.lexicon || 0)
+    + quests.reduce((n, q) => n + (st[q.id].cleared ? (q.xp || 0) : 0), 0));
+  const L = Math.floor(Math.sqrt(xp / 10)), lo = L * L * 10, hi = (L + 1) * (L + 1) * 10, pct = (xp - lo) / (hi - lo);
+  const p = config.player || {};
+  $("head").innerHTML = `
+    <div class="who"><div class="crest"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="#232328"/><circle cx="60" cy="60" r="56" fill="none" stroke="#FF1A8C" stroke-width="1.5" transform="rotate(-90 60 60)" stroke-dasharray="352" stroke-dashoffset="${(352 * (1 - pct)).toFixed(0)}"/></svg><div><span class="eyebrow">Level</span><b>${L}</b></div></div>
+      <div><div class="eyebrow">${esc(p.klass)}</div><div class="name">${esc(p.name)}</div><div class="num muted" style="font-size:11px;margin-top:6px">${xp.toLocaleString()} XP · ${(hi - xp).toLocaleString()} to level ${L + 1}</div></div></div>
+    ${p.one ? `<div class="one">${esc(p.one)}</div>` : ""}`;
+
+  const stop = (q, cls) => {
+    const s = st[q.id], manual = !s.auto;
+    let sub = esc(q.cap || "");
+    if (s.cleared) sub += s.auto ? " · cleared" : ` · cleared ${esc(s.date)}`;
+    else if (s.tracked) sub += ` · ${round1(q.target - s.v)} ${esc(q.unit || "")} to go`;
+    else if (q.note) sub += ` · ${esc(q.note)}`;
+    const bar = !s.cleared && s.tracked ? `<span class="bar" style="display:block"><i style="width:${Math.round(s.v / q.target * 100)}%"></i></span>` : "";
+    const btn = manual ? `<span class="act-btn">${s.cleared ? "Undo" : "Mark cleared"} · +${(q.xp || 0).toLocaleString()} XP</span>` : "";
+    return `<button class="stop ${cls} ${s.cleared ? "done" : ""} ${manual ? "manual" : ""} ${openId === q.id ? "open" : ""}" data-id="${esc(q.id)}" ${manual ? "" : "disabled"}><span class="t">${esc(q.t)}</span><small>${sub}</small>${bar}${btn}</button>`;
+  };
+  const cleared = quests.filter(q => st[q.id].cleared).sort((a, b) => (st[a.id].date || "").localeCompare(st[b.id].date || ""));
+  const open = k => quests.filter(q => q.kind === k && !st[q.id].cleared);
+  const gates = open("boss").sort((a, b) => st[a.id].left - st[b.id].left);
+  const side = open("side"), story = open("story");
+  const e = config.ending || {};
+  $("road").innerHTML = `<div class="past" id="past"></div>
+    <div class="act">Behind you</div>
+    ${(config.milestones || []).map(m => `<div class="stop done"><span class="t">${esc(m.t)}</span><small>${esc(m.s)}</small></div>`).join("")}
+    ${cleared.map(q => stop(q, "")).join("")}
+    <div class="here" id="here"><div class="eyebrow pink">You are here · ${todayIso()}</div><b>Day ${stats.streak ?? "—"}</b><div class="muted" style="font-size:12px">${stats.streak_start ? "Streak alive since " + stats.streak_start : ""}</div></div>
+    ${gates.length ? `<div class="act">Next gates, nearest first</div>${gates.map(q => stop(q, "gate")).join("")}` : ""}
+    ${side.length ? `<details class="side" ${sessionStorage.getItem("quest-side") === "1" ? "open" : ""}><summary>Side quests · ${side.length}</summary>${side.map(q => stop(q, "")).join("")}</details>` : ""}
+    ${story.length ? `<div class="act">Main story</div>${story.map(q => stop(q, "")).join("")}` : ""}
+    ${e.t ? `<div class="stop end"><span class="t" style="font-style:italic">${esc(e.t)}</span><small>${esc(e.s)}</small></div>` : ""}`;
+  $("past").style.height = Math.max(0, $("here").offsetTop + 10) + "px";
+  $("built").textContent = stats.built ? "Workout numbers as of " + stats.built : "";
+}
+
+$("road").addEventListener("click", async ev => {
+  const b = ev.target.closest("button.stop.manual"); if (!b) return;
+  const id = b.dataset.id;
+  if (!ev.target.closest(".act-btn")) { openId = openId === id ? null : id; render(); return; }
+  const was = done[id];
+  if (was) delete done[id]; else done[id] = todayIso();
+  openId = null; render();
+  try {
+    await setDoc(doc(db, "users", user.uid, "quest", "state"),
+      { done: { [id]: was ? deleteField() : done[id] }, updatedAt: serverTimestamp() }, { merge: true });
+    toast(was ? "Reopened" : "Quest cleared");
+  } catch (err) {
+    if (was) done[id] = was; else delete done[id];
+    render(); toast("Could not save. Check the connection and try again.");
+  }
+});
+$("road").addEventListener("toggle", ev => {
+  if (ev.target.matches("details.side")) try { sessionStorage.setItem("quest-side", ev.target.open ? "1" : "0"); } catch (e) {}
+}, true);
+
+$("signin-btn").onclick = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (err) { toast("Sign in failed: " + err.message); }
+};
+$("signout-btn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  user = u;
+  $("loading").hidden = true;
+  $("login-screen").hidden = !!u;
+  $("main-screen").hidden = !u;
+  if (!u) return;
+  $("user-email").textContent = u.email;
+  try {
+    const [c, s] = await Promise.all([
+      getDoc(doc(db, "users", u.uid, "quest", "config")),
+      getDoc(doc(db, "users", u.uid, "quest", "state")),
+      loadStats(),
+    ]);
+    config = c.exists() ? c.data() : null;
+    done = (s.exists() && s.data().done) || {};
+    if (!config) { $("head").innerHTML = `<p class="muted">No quests are set up for this account yet.</p>`; $("road").innerHTML = ""; return; }
+    render();
+  } catch (err) {
+    $("head").innerHTML = `<p class="muted">Could not load quests: ${esc(err.message)}</p>`;
+  }
+});
+</script>
+</body>
+</html>
