@@ -74,6 +74,7 @@ button:focus-visible,summary:focus-visible{outline:1px solid var(--pink);outline
 .stop .bar{margin-top:8px;max-width:320px}
 .stop .act-btn{display:none;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:5px 12px;width:max-content}
 .stop.open .act-btn{display:block}
+.stop .act-btn.rm{border-color:var(--dim);color:var(--muted)}
 .here{position:relative;margin:4px 0 26px;padding:12px 14px;border:1px solid var(--pink);background:var(--surface)}
 .here::before{content:"";position:absolute;left:-30px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 5px rgba(255,26,140,.18)}
 .here b{font-family:var(--display);font-weight:500;font-size:22px;display:block}
@@ -116,7 +117,7 @@ details.side>summary::after{content:' +'} details.side[open]>summary::after{cont
 <div id="main-screen" hidden>
   <div id="head"></div>
   <div class="road" id="road"></div>
-  <div class="foot"><span id="built"></span><span><span id="user-email"></span> · <button id="signout-btn">Sign out</button></span></div>
+  <div class="foot"><span><span id="built"></span> <button id="restore-btn" hidden></button></span><span><span id="user-email"></span> · <button id="signout-btn">Sign out</button></span></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -142,12 +143,13 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const round1 = n => Math.round(n * 10) / 10;
 
-let user = null, stats = {}, config = null, done = {}, openId = null;
+let user = null, stats = {}, config = null, done = {}, hidden = {}, openId = null;
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 1800);
 }
+const msId = m => m.id || m.t;
 function todayIso() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
@@ -205,7 +207,7 @@ function render() {
   };
   // Behind you: fixed milestones and cleared quests on one line, oldest first
   const behind = [
-    ...(config.milestones || []).map(m => ({ d: m.d || "", html: `<div class="stop done"><span class="t">${esc(m.t)}</span><small>${esc([m.d, m.s].filter(Boolean).join(" · "))}</small></div>` })),
+    ...(config.milestones || []).filter(m => !hidden[msId(m)]).map(m => ({ d: m.d || "", html: `<button class="stop done manual ${openId === "ms:" + msId(m) ? "open" : ""}" data-ms="${esc(msId(m))}"><span class="t">${esc(m.t)}</span><small>${esc([m.d, m.s].filter(Boolean).join(" · "))}</small><span class="act-btn rm">Remove</span></button>` })),
     ...quests.filter(q => st[q.id].cleared).map(q => ({ d: st[q.id].date || "", html: stop(q, "") })),
   ].sort((a, b) => a.d.localeCompare(b.d));
   const open = k => quests.filter(q => q.kind === k && !st[q.id].cleared);
@@ -222,10 +224,14 @@ function render() {
     ${e.t ? `<div class="stop end"><span class="t" style="font-style:italic">${esc(e.t)}</span><small>${esc(e.s)}</small></div>` : ""}`;
   $("past").style.height = Math.max(0, $("here").offsetTop + 10) + "px";
   $("built").textContent = stats.built ? "Workout numbers as of " + stats.built : "";
+  const nHidden = (config.milestones || []).filter(m => hidden[msId(m)]).length;
+  $("restore-btn").hidden = !nHidden;
+  $("restore-btn").textContent = `Restore ${nHidden} removed`;
 }
 
 $("road").addEventListener("click", async ev => {
   const b = ev.target.closest("button.stop.manual"); if (!b) return;
+  if (b.dataset.ms != null) { tapMilestone(b.dataset.ms, !!ev.target.closest(".act-btn")); return; }
   const id = b.dataset.id;
   if (!ev.target.closest(".act-btn")) { openId = openId === id ? null : id; render(); return; }
   const was = done[id];
@@ -240,6 +246,24 @@ $("road").addEventListener("click", async ev => {
     render(); toast("Could not save. Check the connection and try again.");
   }
 });
+// Milestones in "Behind you": tap to open, Remove hides one. Hidden ids are saved with the cleared marks.
+async function saveHidden(patch, okMsg, undo) {
+  try {
+    await setDoc(doc(db, "users", user.uid, "quest", "state"), { hidden: patch, updatedAt: serverTimestamp() }, { merge: true });
+    toast(okMsg);
+  } catch (err) { undo(); render(); toast("Could not save. Check the connection and try again."); }
+}
+function tapMilestone(id, remove) {
+  if (!remove) { openId = openId === "ms:" + id ? null : "ms:" + id; render(); return; }
+  hidden[id] = true; openId = null; render();
+  saveHidden({ [id]: true }, "Removed", () => { delete hidden[id]; });
+}
+$("restore-btn").onclick = () => {
+  const was = hidden, patch = Object.fromEntries(Object.keys(hidden).map(k => [k, deleteField()]));
+  hidden = {}; render();
+  saveHidden(patch, "Restored", () => { hidden = was; });
+};
+
 $("road").addEventListener("toggle", ev => {
   if (ev.target.matches("details.side")) try { sessionStorage.setItem("quest-side", ev.target.open ? "1" : "0"); } catch (e) {}
 }, true);
@@ -265,6 +289,7 @@ onAuthStateChanged(auth, async u => {
     ]);
     config = c.exists() ? c.data() : null;
     done = (s.exists() && s.data().done) || {};
+    hidden = (s.exists() && s.data().hidden) || {};
     if (!config) { $("head").innerHTML = `<p class="muted">No quests are set up for this account yet.</p>`; $("road").innerHTML = ""; return; }
     render();
   } catch (err) {
