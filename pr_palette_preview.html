@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PR palette preview</title></head><body style="background:#0a0a0a;color:#8b8b94;font:13px system-ui;padding:24px">Loading…
+<script>
+// Loads the live dashboard's PR tab and swaps only its colours.
+const P={
+ now:null,
+ A:{n:"Jewel",bp:{CHEST:"#c4476f",BACK:"#4796a3",ARMS:"#8674bd",SHOULDERS:"#c48d4e",LEGS:"#5f9a77",CORE:"#a9648f"},gold:"#d6b67e",silver:"#c5c9d1",up:"#84b593",down:"#cc6d6d",warn:"#c9a063"},
+ B:{n:"Champagne",bp:{CHEST:"#e2c08f",BACK:"#9fa39c",ARMS:"#b08f7e",SHOULDERS:"#d6cab6",LEGS:"#868a72",CORE:"#94757a"},gold:"#ead2a8",silver:"#bdb8ae",up:"#e2c08f",down:"#a9736b",warn:"#8f8778"},
+ C:{n:"Mono + Pink",bp:{CHEST:"#fafafa",BACK:"#d4d4d8",ARMS:"#b4b4bb",SHOULDERS:"#94949c",LEGS:"#797981",CORE:"#62626a"},gold:"#fafafa",silver:"#a1a1aa",up:"#ff1a8c",down:"#71717a",warn:"#8b8b94"},
+ D:{n:"Pearl",bp:{CHEST:"#e6a9bb",BACK:"#94b8d6",ARMS:"#b0abdc",SHOULDERS:"#dcc9a6",LEGS:"#97c4b4",CORE:"#cfa6c8"},gold:"#eadfca",silver:"#cdd5df",up:"#a5cdb9",down:"#dc9a9a",warn:"#d9c39a"}};
+(async()=>{
+ const q=new URLSearchParams(location.search),k=P.hasOwnProperty(q.get("p"))?q.get("p"):"A",c=P[k];
+ if(q.get("view")!=="pr"||q.get("p")!==k){q.set("p",k);q.set("view","pr");history.replaceState(null,"","?"+q)}
+ let h=await(await fetch("index.html?_="+Date.now())).text();
+ const i=h.indexOf("const DATA = "),j=h.indexOf("\n",i);let a=h.slice(0,i),d=h.slice(i,j),b=h.slice(j);
+ if(c){
+  const rgb=x=>[1,3,5].map(n=>parseInt(x.slice(n,n+2),16)).join(",");
+  const f=s=>s.replace(/const BP_COLORS = \{[\s\S]*?\};/,"const BP_COLORS = @@BP@@;")
+   .replace(/--gold: #fbbf24/g,"--gold: "+c.gold).replace(/--silver: #cbd5e1/g,"--silver: "+c.silver)
+   .replace(/#fbbf24/gi,c.warn).replace(/#cbd5e1/gi,c.silver).replace(/#84cc16|#a3e635/gi,c.up).replace(/#f43f5e/gi,c.down)
+   .replace(/rgba\(\s*251, ?191, ?36/g,"rgba("+rgb(c.gold)).replace(/rgba\(\s*203, ?213, ?225/g,"rgba("+rgb(c.silver)).replace(/rgba\(\s*132, ?204, ?22/g,"rgba("+rgb(c.up)).replace(/rgba\(\s*244, ?63, ?94/g,"rgba("+rgb(c.down))
+   .replace(/(🏆|⭐|🔥|💪|🔍|📅|🎯|📊) ?/gu,"").replace(/color:var\(--lift\); font-weight:600; font-size:14px; min-width:150px/g,"color:var(--text); font-weight:600; font-size:14px; min-width:150px").replace("@@BP@@",JSON.stringify({...c.bp,OTHER:"#71717a"}))
+   .replace(/(const SUB_COLORS = \{[\s\S]*?\n\};)/,"$1\nfor (const k in SUB_COLORS) { const [m] = k.split('/'), n = Object.keys(SUB_COLORS).filter(x => x.startsWith(m + '/')).indexOf(k), t = [1, 0.8, 0.62, 0.5][n] || 0.5, b = BP_COLORS[m]; if (b) SUB_COLORS[k] = '#' + [1,3,5].map(i => Math.round(parseInt(b.slice(i, i+2), 16) * t).toString(16).padStart(2, '0')).join(''); }");
+  a=f(a);b=f(b)}
+ const bar=`<div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;gap:6px;background:#18181bf2;border:1px solid #3f3f46;border-radius:12px;padding:7px;font:12px system-ui;white-space:nowrap">${Object.keys(P).map(x=>`<a href="?p=${x}&view=pr" style="color:${x==k?"#0a0a0a":"#fafafa"};background:${x==k?"#fafafa":"none"};padding:8px 9px;border-radius:8px;text-decoration:none">${P[x]?(x==k?x+" · "+P[x].n:x):"Now"}</a>`).join("")}</div>`;
+ const e=b.lastIndexOf("</body>");
+ const out=a+d+b.slice(0,e)+bar+b.slice(e);
+ document.open();document.write(out);document.close();
+})();
+</script></body></html>
