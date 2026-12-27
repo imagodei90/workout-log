@@ -161,11 +161,21 @@ async function loadStats() {
   } catch (e) { stats.lexicon = null; }
 }
 
+// The day a tracked number first reached the target, from the dated steps in the stats file.
+function reachedOn(q) {
+  if (q.metric === "streak" && stats.streak_start) {
+    const d = new Date(stats.streak_start + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + q.target - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  const hit = ((stats.steps || {})[q.metric] || []).find(s => s[1] >= q.target);
+  return hit ? hit[0] : "";
+}
+
 // A quest with a metric clears itself when the number reaches the target. The rest are marked by hand.
 function status(q) {
   const v = q.metric ? stats[q.metric] : null;
   const tracked = v != null && q.target;
-  if (tracked && v >= q.target) return { cleared: true, auto: true, v };
+  if (tracked && v >= q.target) return { cleared: true, auto: true, v, date: reachedOn(q) };
   if (done[q.id]) return { cleared: true, auto: false, date: done[q.id], v };
   return { cleared: false, tracked, v, left: tracked ? 1 - v / q.target : 2 };
 }
@@ -186,22 +196,25 @@ function render() {
   const stop = (q, cls) => {
     const s = st[q.id], manual = !s.auto;
     let sub = esc(q.cap || "");
-    if (s.cleared) sub += s.auto ? " · cleared" : ` · cleared ${esc(s.date)}`;
+    if (s.cleared) sub += s.date ? ` · cleared ${esc(s.date)}` : " · cleared";
     else if (s.tracked) sub += ` · ${round1(q.target - s.v)} ${esc(q.unit || "")} to go`;
     else if (q.note) sub += ` · ${esc(q.note)}`;
     const bar = !s.cleared && s.tracked ? `<span class="bar" style="display:block"><i style="width:${Math.round(s.v / q.target * 100)}%"></i></span>` : "";
     const btn = manual ? `<span class="act-btn">${s.cleared ? "Undo" : "Mark cleared"} · +${(q.xp || 0).toLocaleString()} XP</span>` : "";
     return `<button class="stop ${cls} ${s.cleared ? "done" : ""} ${manual ? "manual" : ""} ${openId === q.id ? "open" : ""}" data-id="${esc(q.id)}" ${manual ? "" : "disabled"}><span class="t">${esc(q.t)}</span><small>${sub}</small>${bar}${btn}</button>`;
   };
-  const cleared = quests.filter(q => st[q.id].cleared).sort((a, b) => (st[a.id].date || "").localeCompare(st[b.id].date || ""));
+  // Behind you: fixed milestones and cleared quests on one line, oldest first
+  const behind = [
+    ...(config.milestones || []).map(m => ({ d: m.d || "", html: `<div class="stop done"><span class="t">${esc(m.t)}</span><small>${esc([m.d, m.s].filter(Boolean).join(" · "))}</small></div>` })),
+    ...quests.filter(q => st[q.id].cleared).map(q => ({ d: st[q.id].date || "", html: stop(q, "") })),
+  ].sort((a, b) => a.d.localeCompare(b.d));
   const open = k => quests.filter(q => q.kind === k && !st[q.id].cleared);
   const gates = open("boss").sort((a, b) => st[a.id].left - st[b.id].left);
   const side = open("side"), story = open("story");
   const e = config.ending || {};
   $("road").innerHTML = `<div class="past" id="past"></div>
     <div class="act">Behind you</div>
-    ${(config.milestones || []).map(m => `<div class="stop done"><span class="t">${esc(m.t)}</span><small>${esc(m.s)}</small></div>`).join("")}
-    ${cleared.map(q => stop(q, "")).join("")}
+    ${behind.map(x => x.html).join("")}
     <div class="here" id="here"><div class="eyebrow pink">You are here · ${todayIso()}</div><b>Day ${stats.streak ?? "—"}</b><div class="muted" style="font-size:12px">${stats.streak_start ? "Streak alive since " + stats.streak_start : ""}</div></div>
     ${gates.length ? `<div class="act">Next gates, nearest first</div>${gates.map(q => stop(q, "gate")).join("")}` : ""}
     ${side.length ? `<details class="side" ${sessionStorage.getItem("quest-side") === "1" ? "open" : ""}><summary>Side quests · ${side.length}</summary>${side.map(q => stop(q, "")).join("")}</details>` : ""}
