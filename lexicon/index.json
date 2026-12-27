@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-27 11:55",
- "count": 2296,
- "total_seconds": 91314,
- "total_mb": 353.0,
+ "generated": "2026-12-27 16:02",
+ "count": 2254,
+ "total_seconds": 89700,
+ "total_mb": 346.7,
  "sources": [
   "Colloquial",
   "Dictionary",
@@ -27,15 +27,6 @@
    "seconds": 41,
    "bytes": 164204,
    "hash": "270aef541ea3"
-  },
-  {
-   "slug": "a-light-went-on",
-   "term": "a light went on",
-   "source": "Colloquial",
-   "file": "audio/a-light-went-on.mp3",
-   "seconds": 34,
-   "bytes": 139916,
-   "hash": "ec691c68f260"
   },
   {
    "slug": "a-match-made-in-heaven",
@@ -72,24 +63,6 @@
    "seconds": 37,
    "bytes": 151820,
    "hash": "a1c7b8c4b00d"
-  },
-  {
-   "slug": "act-up",
-   "term": "act up",
-   "source": "Colloquial",
-   "file": "audio/act-up.mp3",
-   "seconds": 36,
-   "bytes": 146636,
-   "hash": "c90a3cbcf833"
-  },
-  {
-   "slug": "agitated",
-   "term": "agitated",
-   "source": "Colloquial",
-   "file": "audio/agitated.mp3",
-   "seconds": 39,
-   "bytes": 159404,
-   "hash": "6106ea559fcc"
   },
   {
    "slug": "all-the-time",
@@ -171,15 +144,6 @@
    "seconds": 36,
    "bytes": 144716,
    "hash": "247347627d2a"
-  },
-  {
-   "slug": "back-down",
-   "term": "back down",
-   "source": "Colloquial",
-   "file": "audio/back-down.mp3",
-   "seconds": 37,
-   "bytes": 150764,
-   "hash": "83b2016ae847"
   },
   {
    "slug": "back-to-the-drawing-board",
@@ -551,24 +515,6 @@
    "hash": "3577740110f3"
   },
   {
-   "slug": "chatterbox",
-   "term": "chatterbox",
-   "source": "Colloquial",
-   "file": "audio/chatterbox.mp3",
-   "seconds": 39,
-   "bytes": 159596,
-   "hash": "a8f5e5efce57"
-  },
-  {
-   "slug": "chatty",
-   "term": "chatty",
-   "source": "Colloquial",
-   "file": "audio/chatty.mp3",
-   "seconds": 41,
-   "bytes": 167660,
-   "hash": "e99fb57064bc"
-  },
-  {
    "slug": "check-ones-body-odor",
    "term": "check one's body odor",
    "source": "Colloquial",
@@ -576,15 +522,6 @@
    "seconds": 40,
    "bytes": 164012,
    "hash": "aaeb41f9b085"
-  },
-  {
-   "slug": "check-out",
-   "term": "check out",
-   "source": "Colloquial",
-   "file": "audio/check-out.mp3",
-   "seconds": 33,
-   "bytes": 135692,
-   "hash": "32c983e156e2"
   },
   {
    "slug": "chill-out-and-think-straight",
@@ -632,15 +569,6 @@
    "hash": "001315f229f5"
   },
   {
-   "slug": "clueless",
-   "term": "clueless",
-   "source": "Colloquial",
-   "file": "audio/clueless.mp3",
-   "seconds": 35,
-   "bytes": 142604,
-   "hash": "f3e857bb355b"
-  },
-  {
    "slug": "come-about",
    "term": "come about",
    "source": "Colloquial",
@@ -648,15 +576,6 @@
    "seconds": 34,
    "bytes": 139148,
    "hash": "385899909608"
-  },
-  {
-   "slug": "command-attention",
-   "term": "command attention",
-   "source": "Colloquial",
-   "file": "audio/command-attention.mp3",
-   "seconds": 38,
-   "bytes": 153932,
-   "hash": "4d07c2c14a9a"
   },
   {
    "slug": "command-respect",
@@ -830,15 +749,6 @@
    "hash": "06d006ba6a6e"
   },
   {
-   "slug": "cut-to-the-chase",
-   "term": "cut to the chase",
-   "source": "Colloquial",
-   "file": "audio/cut-to-the-chase.mp3",
-   "seconds": 35,
-   "bytes": 140492,
-   "hash": "3611d814e8f5"
-  },
-  {
    "slug": "cut-yourself-some-slack",
    "term": "cut yourself some slack",
    "source": "Colloquial",
@@ -857,15 +767,6 @@
    "hash": "103d36975b42"
   },
   {
-   "slug": "deathbed",
-   "term": "deathbed",
-   "source": "Colloquial",
-   "file": "audio/deathbed.mp3",
-   "seconds": 36,
-   "bytes": 147308,
-   "hash": "8628df0ae836"
-  },
-  {
    "slug": "deeply-ingrained-in-her-character",
    "term": "deeply ingrained in her character",
    "source": "Colloquial",
@@ -873,15 +774,6 @@
    "seconds": 36,
    "bytes": 144428,
    "hash": "9793efff2659"
-  },
-  {
-   "slug": "defecate",
-   "term": "defecate",
-   "source": "Colloquial",
-   "file": "audio/defecate.mp3",
-   "seconds": 43,
-   "bytes": 173804,
-   "hash": "347962ef63ac"
   },
   {
    "slug": "died-along-with",
@@ -1100,15 +992,6 @@
    "hash": "4abdd5276671"
   },
   {
-   "slug": "endowment",
-   "term": "endowment",
-   "source": "Colloquial",
-   "file": "audio/endowment.mp3",
-   "seconds": 37,
-   "bytes": 151916,
-   "hash": "315ac73b2d2c"
-  },
-  {
    "slug": "engine-purrs",
    "term": "engine purrs",
    "source": "Colloquial",
@@ -1314,15 +1197,6 @@
    "seconds": 33,
    "bytes": 133292,
    "hash": "92efa8c04316"
-  },
-  {
-   "slug": "garrulous",
-   "term": "garrulous",
-   "source": "Colloquial",
-   "file": "audio/garrulous.mp3",
-   "seconds": 39,
-   "bytes": 157196,
-   "hash": "ac5bfc75c34f"
   },
   {
    "slug": "genuinely-humble",
@@ -1658,15 +1532,6 @@
    "hash": "92188f74eae3"
   },
   {
-   "slug": "hit-it-off",
-   "term": "hit it off",
-   "source": "Colloquial",
-   "file": "audio/hit-it-off.mp3",
-   "seconds": 37,
-   "bytes": 148556,
-   "hash": "67212c40bc9e"
-  },
-  {
    "slug": "hit-my-protein",
    "term": "hit my protein",
    "source": "Colloquial",
@@ -1721,15 +1586,6 @@
    "hash": "b97a4fcc261e"
   },
   {
-   "slug": "hits-different-2",
-   "term": "hits different",
-   "source": "Colloquial",
-   "file": "audio/hits-different-2.mp3",
-   "seconds": 37,
-   "bytes": 150956,
-   "hash": "1e99f18b8581"
-  },
-  {
    "slug": "hitting-up-gangneung-for-some-fun",
    "term": "Hitting up Gangneung for some fun!",
    "source": "Colloquial",
@@ -1746,15 +1602,6 @@
    "seconds": 32,
    "bytes": 130988,
    "hash": "659d435b3b35"
-  },
-  {
-   "slug": "hold-up",
-   "term": "hold up",
-   "source": "Colloquial",
-   "file": "audio/hold-up.mp3",
-   "seconds": 42,
-   "bytes": 171020,
-   "hash": "63a0c01be84c"
   },
   {
    "slug": "hold-up-under",
@@ -2090,15 +1937,6 @@
    "hash": "76469445060f"
   },
   {
-   "slug": "jack-in-the-box",
-   "term": "jack-in-the-box",
-   "source": "Colloquial",
-   "file": "audio/jack-in-the-box.mp3",
-   "seconds": 38,
-   "bytes": 154316,
-   "hash": "6638a243f03f"
-  },
-  {
    "slug": "jacked",
    "term": "jacked",
    "source": "Colloquial",
@@ -2207,15 +2045,6 @@
    "hash": "fe7dc3e18e10"
   },
   {
-   "slug": "laconic",
-   "term": "laconic",
-   "source": "Colloquial",
-   "file": "audio/laconic.mp3",
-   "seconds": 37,
-   "bytes": 150668,
-   "hash": "5bfdcef4c50f"
-  },
-  {
    "slug": "laid-up",
    "term": "laid up",
    "source": "Colloquial",
@@ -2232,33 +2061,6 @@
    "seconds": 38,
    "bytes": 154316,
    "hash": "b06031b71d54"
-  },
-  {
-   "slug": "lash-out",
-   "term": "lash out",
-   "source": "Colloquial",
-   "file": "audio/lash-out.mp3",
-   "seconds": 41,
-   "bytes": 167660,
-   "hash": "9ec79e31480e"
-  },
-  {
-   "slug": "last-ditch",
-   "term": "last-ditch",
-   "source": "Colloquial",
-   "file": "audio/last-ditch.mp3",
-   "seconds": 41,
-   "bytes": 167372,
-   "hash": "bd133186251c"
-  },
-  {
-   "slug": "laundry-list",
-   "term": "laundry list",
-   "source": "Colloquial",
-   "file": "audio/laundry-list.mp3",
-   "seconds": 41,
-   "bytes": 165932,
-   "hash": "038ff6662d29"
   },
   {
    "slug": "lay-it-on-me",
@@ -2369,15 +2171,6 @@
    "hash": "f32c255281ae"
   },
   {
-   "slug": "lisp",
-   "term": "lisp",
-   "source": "Colloquial",
-   "file": "audio/lisp.mp3",
-   "seconds": 42,
-   "bytes": 171212,
-   "hash": "baf5ded7d1c8"
-  },
-  {
    "slug": "lit",
    "term": "lit",
    "source": "Colloquial",
@@ -2405,15 +2198,6 @@
    "hash": "ed777356dc30"
   },
   {
-   "slug": "long-winded",
-   "term": "long-winded",
-   "source": "Colloquial",
-   "file": "audio/long-winded.mp3",
-   "seconds": 36,
-   "bytes": 147500,
-   "hash": "f000d99d9b89"
-  },
-  {
    "slug": "look-after",
    "term": "look after",
    "source": "Colloquial",
@@ -2421,15 +2205,6 @@
    "seconds": 34,
    "bytes": 139052,
    "hash": "7c541ea03186"
-  },
-  {
-   "slug": "loquacious",
-   "term": "loquacious",
-   "source": "Colloquial",
-   "file": "audio/loquacious.mp3",
-   "seconds": 38,
-   "bytes": 154604,
-   "hash": "9bffda37744d"
   },
   {
    "slug": "lost-you",
@@ -2466,15 +2241,6 @@
    "seconds": 37,
    "bytes": 151532,
    "hash": "d6bea521b005"
-  },
-  {
-   "slug": "measure-up",
-   "term": "measure up",
-   "source": "Colloquial",
-   "file": "audio/measure-up.mp3",
-   "seconds": 36,
-   "bytes": 146060,
-   "hash": "d9b086b8fe42"
   },
   {
    "slug": "mend-fences",
@@ -2585,15 +2351,6 @@
    "hash": "3a902eb58747"
   },
   {
-   "slug": "ngl-2",
-   "term": "Ngl",
-   "source": "Colloquial",
-   "file": "audio/ngl-2.mp3",
-   "seconds": 36,
-   "bytes": 145772,
-   "hash": "7b5a7864a473"
-  },
-  {
    "slug": "no-cap",
    "term": "no cap",
    "source": "Colloquial",
@@ -2655,15 +2412,6 @@
    "seconds": 34,
    "bytes": 137708,
    "hash": "1c45bdd6d366"
-  },
-  {
-   "slug": "not-the-sharpest-tool-in-the-shed",
-   "term": "not the sharpest tool in the shed",
-   "source": "Colloquial",
-   "file": "audio/not-the-sharpest-tool-in-the-shed.mp3",
-   "seconds": 40,
-   "bytes": 161996,
-   "hash": "d793128fa011"
   },
   {
    "slug": "not-worth-the-headspace",
@@ -2999,15 +2747,6 @@
    "hash": "723dbe3f8539"
   },
   {
-   "slug": "play-out",
-   "term": "play out",
-   "source": "Colloquial",
-   "file": "audio/play-out.mp3",
-   "seconds": 34,
-   "bytes": 136844,
-   "hash": "0eee8f474984"
-  },
-  {
    "slug": "plot-twist",
    "term": "Plot twist",
    "source": "Colloquial",
@@ -3141,15 +2880,6 @@
    "seconds": 41,
    "bytes": 167276,
    "hash": "fa14bb15f26e"
-  },
-  {
-   "slug": "put-off",
-   "term": "put off",
-   "source": "Colloquial",
-   "file": "audio/put-off.mp3",
-   "seconds": 35,
-   "bytes": 142700,
-   "hash": "8bd33075d8f4"
   },
   {
    "slug": "put-on-ones-face",
@@ -3692,15 +3422,6 @@
    "hash": "47c9ae6ea9d7"
   },
   {
-   "slug": "straight-fire-2",
-   "term": "straight fire",
-   "source": "Colloquial",
-   "file": "audio/straight-fire-2.mp3",
-   "seconds": 41,
-   "bytes": 167276,
-   "hash": "4bb2d75941ee"
-  },
-  {
    "slug": "straight-up-stormed",
    "term": "straight up stormed",
    "source": "Colloquial",
@@ -3845,15 +3566,6 @@
    "hash": "dc965a5a884c"
   },
   {
-   "slug": "talkative",
-   "term": "talkative",
-   "source": "Colloquial",
-   "file": "audio/talkative.mp3",
-   "seconds": 32,
-   "bytes": 129644,
-   "hash": "931a4ff70a77"
-  },
-  {
    "slug": "thats-the-tea",
    "term": "That's the tea",
    "source": "Colloquial",
@@ -3978,15 +3690,6 @@
    "seconds": 34,
    "bytes": 138188,
    "hash": "1bfc1a90a582"
-  },
-  {
-   "slug": "the-train-doors-2",
-   "term": "the train doors",
-   "source": "Colloquial",
-   "file": "audio/the-train-doors-2.mp3",
-   "seconds": 34,
-   "bytes": 136460,
-   "hash": "0d8c2fcc965d"
   },
   {
    "slug": "the-truth-will-out",
@@ -4169,24 +3872,6 @@
    "hash": "2f249e9cc336"
   },
   {
-   "slug": "topsy-turvy",
-   "term": "topsy-turvy",
-   "source": "Colloquial",
-   "file": "audio/topsy-turvy.mp3",
-   "seconds": 40,
-   "bytes": 161900,
-   "hash": "db17fcceef7d"
-  },
-  {
-   "slug": "torn",
-   "term": "torn",
-   "source": "Colloquial",
-   "file": "audio/torn.mp3",
-   "seconds": 38,
-   "bytes": 152684,
-   "hash": "167da96d71a8"
-  },
-  {
    "slug": "touch-up",
    "term": "touch up",
    "source": "Colloquial",
@@ -4266,15 +3951,6 @@
    "seconds": 34,
    "bytes": 138284,
    "hash": "f29240796737"
-  },
-  {
-   "slug": "verbose",
-   "term": "verbose",
-   "source": "Colloquial",
-   "file": "audio/verbose.mp3",
-   "seconds": 36,
-   "bytes": 145484,
-   "hash": "a52f3ec72af5"
   },
   {
    "slug": "view-the-situation-from-a-distance",
@@ -4727,6 +4403,15 @@
    "hash": "f45df285a09a"
   },
   {
+   "slug": "aggressive-regressive",
+   "term": "aggressive-regressive",
+   "source": "Dictionary",
+   "file": "audio/aggressive-regressive.mp3",
+   "seconds": 42,
+   "bytes": 170348,
+   "hash": "60eb789f5d45"
+  },
+  {
    "slug": "aggressor",
    "term": "aggressor",
    "source": "Dictionary",
@@ -4734,6 +4419,15 @@
    "seconds": 35,
    "bytes": 143180,
    "hash": "13e02d83a546"
+  },
+  {
+   "slug": "agitated",
+   "term": "agitated",
+   "source": "Dictionary",
+   "file": "audio/agitated.mp3",
+   "seconds": 39,
+   "bytes": 159404,
+   "hash": "6106ea559fcc"
   },
   {
    "slug": "ailment",
@@ -5028,18 +4722,9 @@
    "term": "batter",
    "source": "Dictionary",
    "file": "audio/batter.mp3",
-   "seconds": 39,
-   "bytes": 159788,
-   "hash": "8e17c2333c4f"
-  },
-  {
-   "slug": "batter-2",
-   "term": "batter",
-   "source": "Dictionary",
-   "file": "audio/batter-2.mp3",
-   "seconds": 39,
-   "bytes": 159788,
-   "hash": "baaa3a6255aa"
+   "seconds": 41,
+   "bytes": 166892,
+   "hash": "b4c2ed39ada6"
   },
   {
    "slug": "bayonet",
@@ -5103,6 +4788,24 @@
    "seconds": 39,
    "bytes": 159884,
    "hash": "1c717dfb3302"
+  },
+  {
+   "slug": "binge-able",
+   "term": "binge-able",
+   "source": "Dictionary",
+   "file": "audio/binge-able.mp3",
+   "seconds": 42,
+   "bytes": 168236,
+   "hash": "511f0dbfb4cf"
+  },
+  {
+   "slug": "binge-watch",
+   "term": "binge-watch",
+   "source": "Dictionary",
+   "file": "audio/binge-watch.mp3",
+   "seconds": 38,
+   "bytes": 155852,
+   "hash": "4d89a2f339f0"
   },
   {
    "slug": "blight",
@@ -5175,15 +4878,6 @@
    "seconds": 44,
    "bytes": 177164,
    "hash": "85f07f6e6470"
-  },
-  {
-   "slug": "boon-2",
-   "term": "boon",
-   "source": "Dictionary",
-   "file": "audio/boon-2.mp3",
-   "seconds": 44,
-   "bytes": 177164,
-   "hash": "bff1877e4538"
   },
   {
    "slug": "bout",
@@ -5393,6 +5087,24 @@
    "hash": "048623217694"
   },
   {
+   "slug": "chatterbox",
+   "term": "chatterbox",
+   "source": "Dictionary",
+   "file": "audio/chatterbox.mp3",
+   "seconds": 39,
+   "bytes": 159596,
+   "hash": "a8f5e5efce57"
+  },
+  {
+   "slug": "chatty",
+   "term": "chatty",
+   "source": "Dictionary",
+   "file": "audio/chatty.mp3",
+   "seconds": 41,
+   "bytes": 167660,
+   "hash": "e99fb57064bc"
+  },
+  {
    "slug": "cheeky",
    "term": "cheeky",
    "source": "Dictionary",
@@ -5454,6 +5166,15 @@
    "seconds": 40,
    "bytes": 161708,
    "hash": "ae35eb4d3018"
+  },
+  {
+   "slug": "clueless",
+   "term": "clueless",
+   "source": "Dictionary",
+   "file": "audio/clueless.mp3",
+   "seconds": 35,
+   "bytes": 142604,
+   "hash": "f3e857bb355b"
   },
   {
    "slug": "clunky",
@@ -5681,6 +5402,15 @@
    "hash": "87e78e9c6994"
   },
   {
+   "slug": "court-martial",
+   "term": "court-martial",
+   "source": "Dictionary",
+   "file": "audio/court-martial.mp3",
+   "seconds": 37,
+   "bytes": 148556,
+   "hash": "3277e94dfd65"
+  },
+  {
    "slug": "courtesan",
    "term": "courtesan",
    "source": "Dictionary",
@@ -5762,6 +5492,15 @@
    "hash": "5a20d8883637"
   },
   {
+   "slug": "cross-talk",
+   "term": "cross-talk",
+   "source": "Dictionary",
+   "file": "audio/cross-talk.mp3",
+   "seconds": 45,
+   "bytes": 180620,
+   "hash": "eb9d6a9d8fe2"
+  },
+  {
    "slug": "culprit",
    "term": "culprit",
    "source": "Dictionary",
@@ -5834,6 +5573,15 @@
    "hash": "c8d21b602c50"
   },
   {
+   "slug": "deathbed",
+   "term": "deathbed",
+   "source": "Dictionary",
+   "file": "audio/deathbed.mp3",
+   "seconds": 36,
+   "bytes": 147308,
+   "hash": "8628df0ae836"
+  },
+  {
    "slug": "debacle",
    "term": "debacle",
    "source": "Dictionary",
@@ -5868,6 +5616,15 @@
    "seconds": 47,
    "bytes": 190124,
    "hash": "3e065f5711b0"
+  },
+  {
+   "slug": "defecate",
+   "term": "defecate",
+   "source": "Dictionary",
+   "file": "audio/defecate.mp3",
+   "seconds": 43,
+   "bytes": 173804,
+   "hash": "347962ef63ac"
   },
   {
    "slug": "deference",
@@ -5994,6 +5751,15 @@
    "seconds": 37,
    "bytes": 151340,
    "hash": "be6d2d797535"
+  },
+  {
+   "slug": "disbandment",
+   "term": "disbandment",
+   "source": "Dictionary",
+   "file": "audio/disbandment.mp3",
+   "seconds": 39,
+   "bytes": 158444,
+   "hash": "576b8e77cc5b"
   },
   {
    "slug": "discreet",
@@ -6255,6 +6021,15 @@
    "seconds": 36,
    "bytes": 145388,
    "hash": "4b2fb584d0da"
+  },
+  {
+   "slug": "endowment",
+   "term": "endowment",
+   "source": "Dictionary",
+   "file": "audio/endowment.mp3",
+   "seconds": 37,
+   "bytes": 151916,
+   "hash": "315ac73b2d2c"
   },
   {
    "slug": "entrainment",
@@ -6563,15 +6338,6 @@
    "hash": "d1cca864eae1"
   },
   {
-   "slug": "frolic",
-   "term": "frolic",
-   "source": "Dictionary",
-   "file": "audio/frolic.mp3",
-   "seconds": 33,
-   "bytes": 134636,
-   "hash": "667fc0bfa9a9"
-  },
-  {
    "slug": "frolic-2",
    "term": "frolic",
    "source": "Dictionary",
@@ -6660,6 +6426,15 @@
    "seconds": 36,
    "bytes": 147308,
    "hash": "69162b1a62b8"
+  },
+  {
+   "slug": "garrulous",
+   "term": "garrulous",
+   "source": "Dictionary",
+   "file": "audio/garrulous.mp3",
+   "seconds": 39,
+   "bytes": 157196,
+   "hash": "ac5bfc75c34f"
   },
   {
    "slug": "gaudy",
@@ -6860,6 +6635,15 @@
    "hash": "bb88b2b01326"
   },
   {
+   "slug": "headspace",
+   "term": "headspace",
+   "source": "Dictionary",
+   "file": "audio/headspace.mp3",
+   "seconds": 38,
+   "bytes": 154700,
+   "hash": "ec81b9bea666"
+  },
+  {
    "slug": "headwind",
    "term": "headwind",
    "source": "Dictionary",
@@ -6941,6 +6725,15 @@
    "hash": "77ca11602bfd"
   },
   {
+   "slug": "high-stakes",
+   "term": "high-stakes",
+   "source": "Dictionary",
+   "file": "audio/high-stakes.mp3",
+   "seconds": 42,
+   "bytes": 169676,
+   "hash": "b53bfcf419f5"
+  },
+  {
    "slug": "hoax",
    "term": "hoax",
    "source": "Dictionary",
@@ -6984,15 +6777,6 @@
    "seconds": 48,
    "bytes": 194828,
    "hash": "39cfcf38ce3e"
-  },
-  {
-   "slug": "hunch-2",
-   "term": "hunch",
-   "source": "Dictionary",
-   "file": "audio/hunch-2.mp3",
-   "seconds": 48,
-   "bytes": 194828,
-   "hash": "b21837f646e4"
   },
   {
    "slug": "hurtle",
@@ -7130,6 +6914,15 @@
    "hash": "7762f971e4f1"
   },
   {
+   "slug": "influence-peddling",
+   "term": "influence-peddling",
+   "source": "Dictionary",
+   "file": "audio/influence-peddling.mp3",
+   "seconds": 44,
+   "bytes": 176588,
+   "hash": "47d0d530a4a6"
+  },
+  {
    "slug": "infuriate",
    "term": "infuriate",
    "source": "Dictionary",
@@ -7191,6 +6984,15 @@
    "seconds": 37,
    "bytes": 148268,
    "hash": "14892d3dc364"
+  },
+  {
+   "slug": "jack-in-the-box",
+   "term": "jack-in-the-box",
+   "source": "Dictionary",
+   "file": "audio/jack-in-the-box.mp3",
+   "seconds": 38,
+   "bytes": 154316,
+   "hash": "6638a243f03f"
   },
   {
    "slug": "jain-swastika",
@@ -7265,6 +7067,15 @@
    "hash": "f2aa8e261f4a"
   },
   {
+   "slug": "laconic",
+   "term": "laconic",
+   "source": "Dictionary",
+   "file": "audio/laconic.mp3",
+   "seconds": 37,
+   "bytes": 150668,
+   "hash": "5bfdcef4c50f"
+  },
+  {
    "slug": "languish",
    "term": "languish",
    "source": "Dictionary",
@@ -7290,6 +7101,15 @@
    "seconds": 41,
    "bytes": 164684,
    "hash": "25870d29f696"
+  },
+  {
+   "slug": "last-ditch",
+   "term": "last-ditch",
+   "source": "Dictionary",
+   "file": "audio/last-ditch.mp3",
+   "seconds": 41,
+   "bytes": 167372,
+   "hash": "bd133186251c"
   },
   {
    "slug": "lecherous",
@@ -7328,6 +7148,15 @@
    "hash": "576308654115"
   },
   {
+   "slug": "lisp",
+   "term": "lisp",
+   "source": "Dictionary",
+   "file": "audio/lisp.mp3",
+   "seconds": 42,
+   "bytes": 171212,
+   "hash": "baf5ded7d1c8"
+  },
+  {
    "slug": "locomotion",
    "term": "locomotion",
    "source": "Dictionary",
@@ -7344,6 +7173,24 @@
    "seconds": 49,
    "bytes": 199148,
    "hash": "2754443cb447"
+  },
+  {
+   "slug": "long-winded",
+   "term": "long-winded",
+   "source": "Dictionary",
+   "file": "audio/long-winded.mp3",
+   "seconds": 36,
+   "bytes": 147500,
+   "hash": "f000d99d9b89"
+  },
+  {
+   "slug": "loquacious",
+   "term": "loquacious",
+   "source": "Dictionary",
+   "file": "audio/loquacious.mp3",
+   "seconds": 38,
+   "bytes": 154604,
+   "hash": "9bffda37744d"
   },
   {
    "slug": "lore",
@@ -7407,6 +7254,15 @@
    "seconds": 40,
    "bytes": 160556,
    "hash": "8d74aac9ce07"
+  },
+  {
+   "slug": "make-believe",
+   "term": "make-believe",
+   "source": "Dictionary",
+   "file": "audio/make-believe.mp3",
+   "seconds": 38,
+   "bytes": 154508,
+   "hash": "893a7e351384"
   },
   {
    "slug": "makeshift",
@@ -7508,15 +7364,6 @@
    "hash": "a6e89b7c36cc"
   },
   {
-   "slug": "mea-culpa",
-   "term": "mea culpa",
-   "source": "Dictionary",
-   "file": "audio/mea-culpa.mp3",
-   "seconds": 43,
-   "bytes": 172556,
-   "hash": "d20389cf0f52"
-  },
-  {
    "slug": "meadow",
    "term": "meadow",
    "source": "Dictionary",
@@ -7551,15 +7398,6 @@
    "seconds": 36,
    "bytes": 147692,
    "hash": "b446e7ccd476"
-  },
-  {
-   "slug": "mercenary",
-   "term": "mercenary",
-   "source": "Dictionary",
-   "file": "audio/mercenary.mp3",
-   "seconds": 41,
-   "bytes": 165644,
-   "hash": "27ff6a565c7a"
   },
   {
    "slug": "mercenary-2",
@@ -7733,6 +7571,15 @@
    "hash": "5e6b8654b8ba"
   },
   {
+   "slug": "nitty-gritty",
+   "term": "nitty-gritty",
+   "source": "Dictionary",
+   "file": "audio/nitty-gritty.mp3",
+   "seconds": 40,
+   "bytes": 163532,
+   "hash": "8d62d1eb0d8b"
+  },
+  {
    "slug": "noose",
    "term": "noose",
    "source": "Dictionary",
@@ -7904,6 +7751,15 @@
    "hash": "574b2d864ba5"
   },
   {
+   "slug": "passive-aggressive",
+   "term": "passive-aggressive",
+   "source": "Dictionary",
+   "file": "audio/passive-aggressive.mp3",
+   "seconds": 42,
+   "bytes": 170828,
+   "hash": "e4593d5eb215"
+  },
+  {
    "slug": "pastoralist",
    "term": "pastoralist",
    "source": "Dictionary",
@@ -7929,15 +7785,6 @@
    "seconds": 53,
    "bytes": 212780,
    "hash": "0cfd873b57d8"
-  },
-  {
-   "slug": "peasant",
-   "term": "peasant",
-   "source": "Dictionary",
-   "file": "audio/peasant.mp3",
-   "seconds": 39,
-   "bytes": 159980,
-   "hash": "ec2b4d036298"
   },
   {
    "slug": "peasant-2",
@@ -8318,24 +8165,6 @@
    "hash": "bd5a5d330dae"
   },
   {
-   "slug": "puberty-2",
-   "term": "puberty",
-   "source": "Dictionary",
-   "file": "audio/puberty-2.mp3",
-   "seconds": 51,
-   "bytes": 204140,
-   "hash": "1b96b5f7b06a"
-  },
-  {
-   "slug": "puncture-2",
-   "term": "puncture",
-   "source": "Dictionary",
-   "file": "audio/puncture-2.mp3",
-   "seconds": 39,
-   "bytes": 159884,
-   "hash": "60d90f018cc1"
-  },
-  {
    "slug": "puncture-3",
    "term": "puncture",
    "source": "Dictionary",
@@ -8408,15 +8237,6 @@
    "hash": "680802e42389"
   },
   {
-   "slug": "rag-doll",
-   "term": "rag doll",
-   "source": "Dictionary",
-   "file": "audio/rag-doll.mp3",
-   "seconds": 36,
-   "bytes": 147212,
-   "hash": "7ad41b9eadd2"
-  },
-  {
    "slug": "ragged",
    "term": "ragged",
    "source": "Dictionary",
@@ -8426,22 +8246,13 @@
    "hash": "5f1c23940599"
   },
   {
-   "slug": "raid",
-   "term": "raid",
-   "source": "Dictionary",
-   "file": "audio/raid.mp3",
-   "seconds": 35,
-   "bytes": 140492,
-   "hash": "7b71d6daabf5"
-  },
-  {
    "slug": "raid-2",
    "term": "raid",
    "source": "Dictionary",
    "file": "audio/raid-2.mp3",
-   "seconds": 35,
-   "bytes": 140492,
-   "hash": "afc0e07549cb"
+   "seconds": 47,
+   "bytes": 190124,
+   "hash": "4bdad591b4f5"
   },
   {
    "slug": "ram",
@@ -8687,13 +8498,13 @@
    "hash": "b10970d82c67"
   },
   {
-   "slug": "rub-off",
-   "term": "rub off",
+   "slug": "rubber-stamp",
+   "term": "rubber-stamp",
    "source": "Dictionary",
-   "file": "audio/rub-off.mp3",
-   "seconds": 47,
-   "bytes": 189548,
-   "hash": "2de270f88f89"
+   "file": "audio/rubber-stamp.mp3",
+   "seconds": 43,
+   "bytes": 172652,
+   "hash": "63459496691c"
   },
   {
    "slug": "rubble",
@@ -8795,6 +8606,15 @@
    "hash": "a4a5bca5bbf5"
   },
   {
+   "slug": "secretary-general",
+   "term": "secretary-general",
+   "source": "Dictionary",
+   "file": "audio/secretary-general.mp3",
+   "seconds": 40,
+   "bytes": 160172,
+   "hash": "b1f84acb3137"
+  },
+  {
    "slug": "seminarian",
    "term": "seminarian",
    "source": "Dictionary",
@@ -8838,6 +8658,15 @@
    "seconds": 41,
    "bytes": 167180,
    "hash": "b58aeb6ff079"
+  },
+  {
+   "slug": "sheep-dipped",
+   "term": "sheep-dipped",
+   "source": "Dictionary",
+   "file": "audio/sheep-dipped.mp3",
+   "seconds": 44,
+   "bytes": 178220,
+   "hash": "81fb9dde8186"
   },
   {
    "slug": "shelve",
@@ -9173,6 +9002,15 @@
    "hash": "fe0fd75787f3"
   },
   {
+   "slug": "state-authored",
+   "term": "state-authored",
+   "source": "Dictionary",
+   "file": "audio/state-authored.mp3",
+   "seconds": 39,
+   "bytes": 158252,
+   "hash": "3f7abb3d8068"
+  },
+  {
    "slug": "staunch",
    "term": "staunch",
    "source": "Dictionary",
@@ -9198,15 +9036,6 @@
    "seconds": 36,
    "bytes": 146444,
    "hash": "ec3ea93cabfe"
-  },
-  {
-   "slug": "steer-2",
-   "term": "steer",
-   "source": "Dictionary",
-   "file": "audio/steer-2.mp3",
-   "seconds": 36,
-   "bytes": 146444,
-   "hash": "2c7dfc106bfc"
   },
   {
    "slug": "stela",
@@ -9279,6 +9108,15 @@
    "seconds": 39,
    "bytes": 157004,
    "hash": "1644a2b784cf"
+  },
+  {
+   "slug": "stretched",
+   "term": "stretched",
+   "source": "Dictionary",
+   "file": "audio/stretched.mp3",
+   "seconds": 35,
+   "bytes": 144044,
+   "hash": "2f64ee040b9e"
   },
   {
    "slug": "strife",
@@ -9407,6 +9245,24 @@
    "hash": "b086533de4a0"
   },
   {
+   "slug": "take-no-prisoners",
+   "term": "take-no-prisoners",
+   "source": "Dictionary",
+   "file": "audio/take-no-prisoners.mp3",
+   "seconds": 41,
+   "bytes": 167180,
+   "hash": "e3c93ba7b3dd"
+  },
+  {
+   "slug": "talkative",
+   "term": "talkative",
+   "source": "Dictionary",
+   "file": "audio/talkative.mp3",
+   "seconds": 32,
+   "bytes": 129644,
+   "hash": "931a4ff70a77"
+  },
+  {
    "slug": "tantrism",
    "term": "Tantrism",
    "source": "Dictionary",
@@ -9515,6 +9371,33 @@
    "hash": "00a5ba0bd5be"
   },
   {
+   "slug": "tip-off",
+   "term": "tip-off",
+   "source": "Dictionary",
+   "file": "audio/tip-off.mp3",
+   "seconds": 38,
+   "bytes": 154604,
+   "hash": "a1bbb6536844"
+  },
+  {
+   "slug": "topsy-turvy",
+   "term": "topsy-turvy",
+   "source": "Dictionary",
+   "file": "audio/topsy-turvy.mp3",
+   "seconds": 40,
+   "bytes": 161900,
+   "hash": "db17fcceef7d"
+  },
+  {
+   "slug": "torn",
+   "term": "torn",
+   "source": "Dictionary",
+   "file": "audio/torn.mp3",
+   "seconds": 38,
+   "bytes": 152684,
+   "hash": "167da96d71a8"
+  },
+  {
    "slug": "tout",
    "term": "tout",
    "source": "Dictionary",
@@ -9603,6 +9486,15 @@
    "seconds": 40,
    "bytes": 163628,
    "hash": "698940446dae"
+  },
+  {
+   "slug": "trump-up",
+   "term": "trump-up",
+   "source": "Dictionary",
+   "file": "audio/trump-up.mp3",
+   "seconds": 36,
+   "bytes": 146924,
+   "hash": "0b1232c6d55d"
   },
   {
    "slug": "turd",
@@ -9713,6 +9605,15 @@
    "hash": "cf2b379e72e7"
   },
   {
+   "slug": "up-and-comer",
+   "term": "up-and-comer",
+   "source": "Dictionary",
+   "file": "audio/up-and-comer.mp3",
+   "seconds": 38,
+   "bytes": 155180,
+   "hash": "af649fc35849"
+  },
+  {
    "slug": "upend",
    "term": "upend",
    "source": "Dictionary",
@@ -9738,6 +9639,15 @@
    "seconds": 35,
    "bytes": 140972,
    "hash": "681003b2e9d2"
+  },
+  {
+   "slug": "verbose",
+   "term": "verbose",
+   "source": "Dictionary",
+   "file": "audio/verbose.mp3",
+   "seconds": 36,
+   "bytes": 145484,
+   "hash": "a52f3ec72af5"
   },
   {
    "slug": "vermin",
@@ -9783,6 +9693,15 @@
    "seconds": 39,
    "bytes": 159692,
    "hash": "9621b25ade59"
+  },
+  {
+   "slug": "vis-a-vis",
+   "term": "vis-à-vis",
+   "source": "Dictionary",
+   "file": "audio/vis-a-vis.mp3",
+   "seconds": 30,
+   "bytes": 122060,
+   "hash": "7fb2a1b882d6"
   },
   {
    "slug": "volition",
@@ -9884,6 +9803,15 @@
    "hash": "419cefd829ff"
   },
   {
+   "slug": "well-thought-out",
+   "term": "well-thought-out",
+   "source": "Dictionary",
+   "file": "audio/well-thought-out.mp3",
+   "seconds": 45,
+   "bytes": 180332,
+   "hash": "b3c41a00edb4"
+  },
+  {
    "slug": "whiff",
    "term": "whiff",
    "source": "Dictionary",
@@ -9945,6 +9873,15 @@
    "seconds": 38,
    "bytes": 152204,
    "hash": "519462e1147a"
+  },
+  {
+   "slug": "wishy-washy",
+   "term": "wishy-washy",
+   "source": "Dictionary",
+   "file": "audio/wishy-washy.mp3",
+   "seconds": 34,
+   "bytes": 138956,
+   "hash": "3cee8d9771ff"
   },
   {
    "slug": "wobble",
@@ -10287,15 +10224,6 @@
    "seconds": 42,
    "bytes": 169100,
    "hash": "8aa12abf526d"
-  },
-  {
-   "slug": "aggressive-regressive",
-   "term": "aggressive-regressive",
-   "source": "Expressions",
-   "file": "audio/aggressive-regressive.mp3",
-   "seconds": 42,
-   "bytes": 170348,
-   "hash": "60eb789f5d45"
   },
   {
    "slug": "aid-and-abet",
@@ -10935,24 +10863,6 @@
    "seconds": 45,
    "bytes": 181868,
    "hash": "834918469df6"
-  },
-  {
-   "slug": "binge-able",
-   "term": "binge-able",
-   "source": "Expressions",
-   "file": "audio/binge-able.mp3",
-   "seconds": 42,
-   "bytes": 168236,
-   "hash": "511f0dbfb4cf"
-  },
-  {
-   "slug": "binge-watch",
-   "term": "binge-watch",
-   "source": "Expressions",
-   "file": "audio/binge-watch.mp3",
-   "seconds": 38,
-   "bytes": 155852,
-   "hash": "4d89a2f339f0"
   },
   {
    "slug": "bitter-confrontation",
@@ -11679,9 +11589,9 @@
    "term": "come over",
    "source": "Expressions",
    "file": "audio/come-over-2.mp3",
-   "seconds": 33,
-   "bytes": 135980,
-   "hash": "379ce53eca19"
+   "seconds": 38,
+   "bytes": 152588,
+   "hash": "8c93edbe87e2"
   },
   {
    "slug": "come-to-do-something",
@@ -11810,15 +11720,6 @@
    "hash": "beb81fe81f08"
   },
   {
-   "slug": "court-martial",
-   "term": "court-martial",
-   "source": "Expressions",
-   "file": "audio/court-martial.mp3",
-   "seconds": 37,
-   "bytes": 148556,
-   "hash": "3277e94dfd65"
-  },
-  {
    "slug": "crack-down-on",
    "term": "crack down (on)",
    "source": "Expressions",
@@ -11889,15 +11790,6 @@
    "seconds": 43,
    "bytes": 173900,
    "hash": "63c05d33712f"
-  },
-  {
-   "slug": "cross-talk",
-   "term": "cross-talk",
-   "source": "Expressions",
-   "file": "audio/cross-talk.mp3",
-   "seconds": 45,
-   "bytes": 180620,
-   "hash": "eb9d6a9d8fe2"
   },
   {
    "slug": "crowd-folly",
@@ -12195,15 +12087,6 @@
    "seconds": 39,
    "bytes": 156620,
    "hash": "f06b67a278e0"
-  },
-  {
-   "slug": "disbandment",
-   "term": "disbandment",
-   "source": "Expressions",
-   "file": "audio/disbandment.mp3",
-   "seconds": 39,
-   "bytes": 158444,
-   "hash": "576b8e77cc5b"
   },
   {
    "slug": "dismiss-the-importance-of",
@@ -12771,15 +12654,6 @@
    "seconds": 39,
    "bytes": 160076,
    "hash": "581b808ada04"
-  },
-  {
-   "slug": "fend-off-2",
-   "term": "fend off",
-   "source": "Expressions",
-   "file": "audio/fend-off-2.mp3",
-   "seconds": 39,
-   "bytes": 160076,
-   "hash": "00251c50e2f3"
   },
   {
    "slug": "ferret-out",
@@ -13772,15 +13646,6 @@
    "hash": "1fc04afec8d8"
   },
   {
-   "slug": "headspace",
-   "term": "headspace",
-   "source": "Expressions",
-   "file": "audio/headspace.mp3",
-   "seconds": 38,
-   "bytes": 154700,
-   "hash": "ec81b9bea666"
-  },
-  {
    "slug": "healthy-strain",
    "term": "healthy strain",
    "source": "Expressions",
@@ -13833,15 +13698,6 @@
    "seconds": 40,
    "bytes": 162092,
    "hash": "803908b9962f"
-  },
-  {
-   "slug": "high-stakes",
-   "term": "high-stakes",
-   "source": "Expressions",
-   "file": "audio/high-stakes.mp3",
-   "seconds": 42,
-   "bytes": 169676,
-   "hash": "b53bfcf419f5"
   },
   {
    "slug": "hinge-point",
@@ -14499,15 +14355,6 @@
    "seconds": 40,
    "bytes": 163052,
    "hash": "0e36eedccbc3"
-  },
-  {
-   "slug": "influence-peddling",
-   "term": "influence-peddling",
-   "source": "Expressions",
-   "file": "audio/influence-peddling.mp3",
-   "seconds": 44,
-   "bytes": 176588,
-   "hash": "47d0d530a4a6"
   },
   {
    "slug": "insulate-from",
@@ -15248,15 +15095,6 @@
    "hash": "fdad9ab9f488"
   },
   {
-   "slug": "make-believe",
-   "term": "make-believe",
-   "source": "Expressions",
-   "file": "audio/make-believe.mp3",
-   "seconds": 38,
-   "bytes": 154508,
-   "hash": "893a7e351384"
-  },
-  {
    "slug": "makes-a-closed-circuit-tv-report",
    "term": "makes a closed-circuit TV report",
    "source": "Expressions",
@@ -15336,6 +15174,15 @@
    "seconds": 42,
    "bytes": 170540,
    "hash": "b203cc6d1a56"
+  },
+  {
+   "slug": "mea-culpa",
+   "term": "mea culpa",
+   "source": "Expressions",
+   "file": "audio/mea-culpa.mp3",
+   "seconds": 43,
+   "bytes": 172556,
+   "hash": "d20389cf0f52"
   },
   {
    "slug": "meagre-hauls",
@@ -15570,15 +15417,6 @@
    "seconds": 40,
    "bytes": 161612,
    "hash": "660add979bff"
-  },
-  {
-   "slug": "nitty-gritty",
-   "term": "nitty-gritty",
-   "source": "Expressions",
-   "file": "audio/nitty-gritty.mp3",
-   "seconds": 40,
-   "bytes": 163532,
-   "hash": "8d62d1eb0d8b"
   },
   {
    "slug": "no-assumptions",
@@ -15923,15 +15761,6 @@
    "hash": "54d3e955259d"
   },
   {
-   "slug": "passive-aggressive",
-   "term": "passive-aggressive",
-   "source": "Expressions",
-   "file": "audio/passive-aggressive.mp3",
-   "seconds": 42,
-   "bytes": 170828,
-   "hash": "e4593d5eb215"
-  },
-  {
    "slug": "patchwork-heritage",
    "term": "patchwork heritage",
    "source": "Expressions",
@@ -16130,15 +15959,6 @@
    "hash": "c358443c3e08"
   },
   {
-   "slug": "pin-down",
-   "term": "pin down",
-   "source": "Expressions",
-   "file": "audio/pin-down.mp3",
-   "seconds": 41,
-   "bytes": 168044,
-   "hash": "c358443c3e08"
-  },
-  {
    "slug": "pin-the-tail-on-the-donkey",
    "term": "Pin the Tail on the Donkey",
    "source": "Expressions",
@@ -16292,15 +16112,6 @@
    "hash": "149fb26a4637"
   },
   {
-   "slug": "poop-hits-the-fan",
-   "term": "poop hits the fan",
-   "source": "Expressions",
-   "file": "audio/poop-hits-the-fan.mp3",
-   "seconds": 39,
-   "bytes": 157964,
-   "hash": "149fb26a4637"
-  },
-  {
    "slug": "pop-something-on",
    "term": "pop something on",
    "source": "Expressions",
@@ -16409,15 +16220,6 @@
    "hash": "354e2fa309bb"
   },
   {
-   "slug": "prop-up-2",
-   "term": "prop up",
-   "source": "Expressions",
-   "file": "audio/prop-up-2.mp3",
-   "seconds": 37,
-   "bytes": 151436,
-   "hash": "306d6f7446d1"
-  },
-  {
    "slug": "prove-out",
    "term": "prove out",
    "source": "Expressions",
@@ -16488,15 +16290,6 @@
    "seconds": 34,
    "bytes": 137420,
    "hash": "8c9dc6190ea1"
-  },
-  {
-   "slug": "puncture",
-   "term": "puncture",
-   "source": "Expressions",
-   "file": "audio/puncture.mp3",
-   "seconds": 42,
-   "bytes": 168428,
-   "hash": "b2bed458440f"
   },
   {
    "slug": "punitive-sanctions",
@@ -16589,15 +16382,6 @@
    "hash": "2444325ea28a"
   },
   {
-   "slug": "rack-the-brain",
-   "term": "rack the brain",
-   "source": "Expressions",
-   "file": "audio/rack-the-brain.mp3",
-   "seconds": 45,
-   "bytes": 180332,
-   "hash": "b0e42f67b7fb"
-  },
-  {
    "slug": "rack-the-brain-2",
    "term": "rack the brain",
    "source": "Expressions",
@@ -16623,6 +16407,15 @@
    "seconds": 43,
    "bytes": 173132,
    "hash": "a8d7f74204cc"
+  },
+  {
+   "slug": "rag-doll",
+   "term": "rag doll",
+   "source": "Expressions",
+   "file": "audio/rag-doll.mp3",
+   "seconds": 36,
+   "bytes": 147212,
+   "hash": "7ad41b9eadd2"
   },
   {
    "slug": "raise-eyebrows",
@@ -17003,13 +16796,13 @@
    "hash": "89a5a04668dd"
   },
   {
-   "slug": "rubber-stamp",
-   "term": "rubber-stamp",
+   "slug": "rub-off",
+   "term": "rub off",
    "source": "Expressions",
-   "file": "audio/rubber-stamp.mp3",
-   "seconds": 43,
-   "bytes": 172652,
-   "hash": "63459496691c"
+   "file": "audio/rub-off.mp3",
+   "seconds": 47,
+   "bytes": 189548,
+   "hash": "2de270f88f89"
   },
   {
    "slug": "rubbing-my-face-in-it",
@@ -17165,15 +16958,6 @@
    "hash": "0190bccadb92"
   },
   {
-   "slug": "secretary-general",
-   "term": "secretary-general",
-   "source": "Expressions",
-   "file": "audio/secretary-general.mp3",
-   "seconds": 40,
-   "bytes": 160172,
-   "hash": "b1f84acb3137"
-  },
-  {
    "slug": "see-if-he-can-hook-us-up-again",
    "term": "See if he can hook us up again.",
    "source": "Expressions",
@@ -17316,15 +17100,6 @@
    "seconds": 40,
    "bytes": 160268,
    "hash": "4e7b68e37691"
-  },
-  {
-   "slug": "sheep-dipped",
-   "term": "sheep-dipped",
-   "source": "Expressions",
-   "file": "audio/sheep-dipped.mp3",
-   "seconds": 44,
-   "bytes": 178220,
-   "hash": "81fb9dde8186"
   },
   {
    "slug": "shimmy-in",
@@ -17840,15 +17615,6 @@
    "hash": "dc65d583fa40"
   },
   {
-   "slug": "state-authored",
-   "term": "state-authored",
-   "source": "Expressions",
-   "file": "audio/state-authored.mp3",
-   "seconds": 39,
-   "bytes": 158252,
-   "hash": "3f7abb3d8068"
-  },
-  {
    "slug": "staunch-defenders",
    "term": "staunch defenders",
    "source": "Expressions",
@@ -17973,15 +17739,6 @@
    "seconds": 41,
    "bytes": 168044,
    "hash": "f120aa2fd72b"
-  },
-  {
-   "slug": "stretched",
-   "term": "stretched",
-   "source": "Expressions",
-   "file": "audio/stretched.mp3",
-   "seconds": 35,
-   "bytes": 144044,
-   "hash": "2f64ee040b9e"
   },
   {
    "slug": "strike-a-chord",
@@ -18956,15 +18713,6 @@
    "hash": "ce61d2d68398"
   },
   {
-   "slug": "trump-up",
-   "term": "trump-up",
-   "source": "Expressions",
-   "file": "audio/trump-up.mp3",
-   "seconds": 36,
-   "bytes": 146924,
-   "hash": "0b1232c6d55d"
-  },
-  {
    "slug": "truth-is-for-the-few-error-is-as-usual-as-it-is-vulgar",
    "term": "Truth is for the few, error is as usual as it is vulgar.",
    "source": "Expressions",
@@ -19136,15 +18884,6 @@
    "hash": "0a67ac8861d1"
   },
   {
-   "slug": "up-and-comer",
-   "term": "up-and-comer",
-   "source": "Expressions",
-   "file": "audio/up-and-comer.mp3",
-   "seconds": 38,
-   "bytes": 155180,
-   "hash": "af649fc35849"
-  },
-  {
    "slug": "uphill-battle",
    "term": "uphill battle",
    "source": "Expressions",
@@ -19224,15 +18963,6 @@
    "seconds": 43,
    "bytes": 174380,
    "hash": "9be560ecf5e9"
-  },
-  {
-   "slug": "vis-a-vis",
-   "term": "vis-à-vis",
-   "source": "Expressions",
-   "file": "audio/vis-a-vis.mp3",
-   "seconds": 30,
-   "bytes": 122060,
-   "hash": "7fb2a1b882d6"
   },
   {
    "slug": "void-for",
@@ -19395,15 +19125,6 @@
    "seconds": 45,
    "bytes": 182348,
    "hash": "2343ba2adbd1"
-  },
-  {
-   "slug": "well-thought-out",
-   "term": "well-thought-out",
-   "source": "Expressions",
-   "file": "audio/well-thought-out.mp3",
-   "seconds": 45,
-   "bytes": 180332,
-   "hash": "b3c41a00edb4"
   },
   {
    "slug": "were-central-to",
@@ -19620,15 +19341,6 @@
    "seconds": 33,
    "bytes": 132332,
    "hash": "9b1d57de5731"
-  },
-  {
-   "slug": "wishy-washy",
-   "term": "wishy-washy",
-   "source": "Expressions",
-   "file": "audio/wishy-washy.mp3",
-   "seconds": 34,
-   "bytes": 138956,
-   "hash": "3cee8d9771ff"
   },
   {
    "slug": "withhold-ones-stance",
@@ -19928,15 +19640,6 @@
    "hash": "3d493aff4031"
   },
   {
-   "slug": "bog-down",
-   "term": "bog down",
-   "source": "Idioms",
-   "file": "audio/bog-down.mp3",
-   "seconds": 40,
-   "bytes": 160844,
-   "hash": "265d426321ad"
-  },
-  {
    "slug": "break-off",
    "term": "break off",
    "source": "Idioms",
@@ -20036,15 +19739,6 @@
    "hash": "af98a428cdc1"
   },
   {
-   "slug": "come-over",
-   "term": "come over",
-   "source": "Idioms",
-   "file": "audio/come-over.mp3",
-   "seconds": 38,
-   "bytes": 155180,
-   "hash": "6194d91b3f81"
-  },
-  {
    "slug": "coming-up",
    "term": "coming up",
    "source": "Idioms",
@@ -20052,15 +19746,6 @@
    "seconds": 45,
    "bytes": 180332,
    "hash": "05c378cff84f"
-  },
-  {
-   "slug": "cram-into",
-   "term": "cram into",
-   "source": "Idioms",
-   "file": "audio/cram-into.mp3",
-   "seconds": 37,
-   "bytes": 152108,
-   "hash": "33d5ebe150b5"
   },
   {
    "slug": "creep-in",
@@ -20153,15 +19838,6 @@
    "hash": "19404eb65eb7"
   },
   {
-   "slug": "give-in",
-   "term": "give in",
-   "source": "Idioms",
-   "file": "audio/give-in.mp3",
-   "seconds": 36,
-   "bytes": 145292,
-   "hash": "153048d8ee0d"
-  },
-  {
    "slug": "go-off",
    "term": "go off",
    "source": "Idioms",
@@ -20187,24 +19863,6 @@
    "seconds": 36,
    "bytes": 147980,
    "hash": "c11538ee0e36"
-  },
-  {
-   "slug": "grapple-with",
-   "term": "grapple with",
-   "source": "Idioms",
-   "file": "audio/grapple-with.mp3",
-   "seconds": 41,
-   "bytes": 165932,
-   "hash": "99d25d708389"
-  },
-  {
-   "slug": "grapple-with-2",
-   "term": "grapple with",
-   "source": "Idioms",
-   "file": "audio/grapple-with-2.mp3",
-   "seconds": 41,
-   "bytes": 165932,
-   "hash": "8fb16893edbc"
   },
   {
    "slug": "grill-over",
@@ -20432,15 +20090,6 @@
    "hash": "e971c2296766"
   },
   {
-   "slug": "rack-up",
-   "term": "rack up",
-   "source": "Idioms",
-   "file": "audio/rack-up.mp3",
-   "seconds": 41,
-   "bytes": 166988,
-   "hash": "2d6311696872"
-  },
-  {
    "slug": "rally-around",
    "term": "rally around",
    "source": "Idioms",
@@ -20493,15 +20142,6 @@
    "seconds": 36,
    "bytes": 147884,
    "hash": "74eab63e252d"
-  },
-  {
-   "slug": "shore-up",
-   "term": "shore up",
-   "source": "Idioms",
-   "file": "audio/shore-up.mp3",
-   "seconds": 44,
-   "bytes": 177548,
-   "hash": "fe925d0c4803"
   },
   {
    "slug": "slug-it-out",
@@ -20585,15 +20225,6 @@
    "hash": "0fbdb249d9c7"
   },
   {
-   "slug": "take-no-prisoners",
-   "term": "take-no-prisoners",
-   "source": "Idioms",
-   "file": "audio/take-no-prisoners.mp3",
-   "seconds": 41,
-   "bytes": 167180,
-   "hash": "e3c93ba7b3dd"
-  },
-  {
    "slug": "taken-precedence-over",
    "term": "taken precedence over",
    "source": "Idioms",
@@ -20610,15 +20241,6 @@
    "seconds": 45,
    "bytes": 180428,
    "hash": "e78a343a5462"
-  },
-  {
-   "slug": "tip-off",
-   "term": "tip-off",
-   "source": "Idioms",
-   "file": "audio/tip-off.mp3",
-   "seconds": 38,
-   "bytes": 154604,
-   "hash": "a1bbb6536844"
   },
   {
    "slug": "turn-over",
