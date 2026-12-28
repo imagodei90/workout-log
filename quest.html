@@ -114,7 +114,15 @@ details.caps summary .mv.gold{color:var(--muted)}
 .stop small{color:var(--muted);font-size:12px;display:block}
 .stop .bar{margin-top:8px;max-width:320px}
 .stop .act-btn{display:none;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:5px 12px;width:max-content}
-.stop.open .act-btn{display:block}
+.stop.open .act-btn{display:inline-block;margin-right:8px}
+.add-open{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:0 0 26px;cursor:pointer;display:block}
+.add-open:hover{color:var(--text)}
+.add{padding:0 0 26px;display:grid;gap:10px;max-width:420px}
+.add input,.add select{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;font-size:14px;padding:9px 10px;width:100%}
+.add input:focus,.add select:focus{outline:1px solid var(--pink);outline-offset:1px}
+.add-row{display:flex;gap:8px}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.08em;border:1px solid var(--dim);color:var(--muted);border-radius:99px;padding:6px 14px;background:none;cursor:pointer}
+.pill.gold{border-color:var(--gold);color:var(--gold)}
 .stop .act-btn.rm{border-color:var(--dim);color:var(--muted)}
 .here{position:relative;margin:4px 0 26px;padding:12px 14px;border:1px solid var(--pink);background:var(--surface)}
 .here::before{content:"";position:absolute;left:-30px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 5px rgba(255,26,140,.18)}
@@ -264,7 +272,7 @@ function computeXp(days, schema, rules, today) {
 }
 // ---------- end of XP engine ----------
 
-let user = null, stats = {}, config = null, done = {}, hidden = {}, openId = null, routineDays = {}, schema = null;
+let user = null, stats = {}, config = null, done = {}, hidden = {}, custom = {}, addOpen = false, openId = null, routineDays = {}, schema = null;
 const openDetails = {};
 let habitSel = null;                       // null = all habits together; an id = that habit's curve
 
@@ -313,7 +321,8 @@ function status(q) {
 }
 
 function render() {
-  const quests = config.quests || [];
+  // Quests from the seed plus the ones added on this page, minus the ones removed here
+  const quests = allQuests().filter(q => !hidden[q.id]);
   const st = Object.fromEntries(quests.map(q => [q.id, status(q)]));
   // XP per capital. Routine ticks (with their bonuses) come from the engine above; the rest is as before:
   // 10 per day with a run or a lift and 5 per km run (Physical), 1 per Lexicon card (Linguistic), and each cleared quest's XP.
@@ -380,8 +389,9 @@ function render() {
     else if (s.tracked) sub += ` · ${round1(q.target - s.v)} ${esc(q.unit || "")} to go`;
     else if (q.note) sub += ` · ${esc(q.note)}`;
     const bar = !s.cleared && s.tracked ? `<span class="bar" style="display:block"><i style="width:${Math.round(s.v / q.target * 100)}%"></i></span>` : "";
-    const btn = manual ? `<span class="act-btn">${s.cleared ? "Undo" : "Mark cleared"} · +${(q.xp || 0).toLocaleString()} XP</span>` : "";
-    return `<button class="stop ${cls} ${s.cleared ? "done" : ""} ${manual ? "manual" : ""} ${openId === q.id ? "open" : ""}" data-id="${esc(q.id)}" ${manual ? "" : "disabled"}><span class="t">${esc(q.t)}</span><small>${sub}</small>${bar}${btn}</button>`;
+    const btn = (manual ? `<span class="act-btn">${s.cleared ? "Undo" : "Mark cleared"} · +${(q.xp || 0).toLocaleString()} XP</span>` : "")
+      + (s.cleared ? "" : `<span class="act-btn rm">${q.custom ? "Delete" : "Remove"}</span>`);
+    return `<button class="stop ${cls} ${s.cleared ? "done" : ""} ${btn ? "manual" : ""} ${openId === q.id ? "open" : ""}" data-id="${esc(q.id)}" ${btn ? "" : "disabled"}><span class="t">${esc(q.t)}</span><small>${sub}</small>${bar}${btn}</button>`;
   };
   // Behind you: fixed milestones and cleared quests on one line, oldest first
   const behind = [
@@ -399,10 +409,16 @@ function render() {
     ${gates.length ? `<div class="act">Next gates, nearest first</div>${gates.map(q => stop(q, "gate")).join("")}` : ""}
     ${side.length ? `<details class="side" ${sessionStorage.getItem("quest-side") === "1" ? "open" : ""}><summary>Side quests · ${side.length}</summary>${side.map(q => stop(q, "")).join("")}</details>` : ""}
     ${story.length ? `<div class="act">Main story</div>${story.map(q => stop(q, "")).join("")}` : ""}
+    ${addOpen ? `<form class="add" id="add-form">
+        <input id="add-t" type="text" maxlength="80" placeholder="What do you want to clear?" autocomplete="off" required>
+        <div class="add-row"><select id="add-kind" aria-label="Type"><option value="boss">Gate</option><option value="side" selected>Side quest</option><option value="story">Main story</option></select>
+          <select id="add-cap" aria-label="Capital">${ADD_CAPS.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div class="add-row"><button type="submit" class="pill gold">Add</button><button type="button" class="pill" id="add-cancel">Cancel</button></div>
+      </form>` : `<button class="add-open" id="add-open">+ Add a quest</button>`}
     ${e.t ? `<div class="stop end"><span class="t" style="font-style:italic">${esc(e.t)}</span><small>${esc(e.s)}</small></div>` : ""}`;
   $("past").style.height = Math.max(0, $("here").offsetTop + 10) + "px";
   $("built").textContent = stats.built ? "Workout numbers as of " + stats.built : "";
-  const nHidden = (config.milestones || []).filter(m => hidden[msId(m)]).length;
+  const nHidden = (config.milestones || []).filter(m => hidden[msId(m)]).length + allQuests().filter(q => hidden[q.id]).length;
   $("restore-btn").hidden = !nHidden;
   $("restore-btn").textContent = `Restore ${nHidden} removed`;
 }
@@ -412,6 +428,7 @@ $("road").addEventListener("click", async ev => {
   if (b.dataset.ms != null) { tapMilestone(b.dataset.ms, !!ev.target.closest(".act-btn")); return; }
   const id = b.dataset.id;
   if (!ev.target.closest(".act-btn")) { openId = openId === id ? null : id; render(); return; }
+  if (ev.target.closest(".act-btn.rm")) { removeQuest(id); return; }
   const was = done[id];
   if (was) delete done[id]; else done[id] = todayIso();
   openId = null; render();
@@ -424,6 +441,40 @@ $("road").addEventListener("click", async ev => {
     render(); toast("Could not save. Check the connection and try again.");
   }
 });
+function allQuests() {
+  return [...((config && config.quests) || []), ...Object.entries(custom).map(([id, q]) => ({ ...q, id, custom: true }))];
+}
+// A quest from the seed is hidden (and can be restored from the footer). One added here is deleted for good.
+async function removeQuest(id) {
+  openId = null;
+  if (!custom[id]) { hidden[id] = true; render(); saveHidden({ [id]: true }, "Removed", () => { delete hidden[id]; }); return; }
+  const was = custom[id]; delete custom[id]; render();
+  try {
+    await setDoc(doc(db, "users", user.uid, "quest", "state"), { custom: { [id]: deleteField() }, done: { [id]: deleteField() }, updatedAt: serverTimestamp() }, { merge: true });
+    toast("Deleted");
+  } catch (err) { custom[id] = was; render(); toast("Could not save. Check the connection and try again."); }
+}
+const ADD_CAPS = ["Physical", "Psychological", "Knowledge", "Linguistic", "Cultural", "Economic", "Social", "Career", "Family"];
+const ADD_XP = { boss: 3000, side: 1500, story: 5000 };
+$("road").addEventListener("click", ev => {
+  if (ev.target.closest("#add-open")) { addOpen = true; render(); $("add-t").focus(); }
+  else if (ev.target.closest("#add-cancel")) { addOpen = false; render(); }
+});
+$("road").addEventListener("submit", async ev => {
+  if (ev.target.id !== "add-form") return;
+  ev.preventDefault();
+  const t = $("add-t").value.trim(); if (!t) return;
+  const kind = $("add-kind").value, id = "c-" + Date.now().toString(36);
+  const q = { t, kind, cap: $("add-cap").value, xp: ADD_XP[kind], created: todayIso() };
+  custom[id] = q; addOpen = false;
+  if (kind === "side") try { sessionStorage.setItem("quest-side", "1"); } catch (e) {}
+  render();
+  try {
+    await setDoc(doc(db, "users", user.uid, "quest", "state"), { custom: { [id]: q }, updatedAt: serverTimestamp() }, { merge: true });
+    toast("Added");
+  } catch (err) { delete custom[id]; render(); toast("Could not save. Check the connection and try again."); }
+});
+
 // Milestones in "Behind you": tap to open, Remove hides one. Hidden ids are saved with the cleared marks.
 async function saveHidden(patch, okMsg, undo) {
   try {
@@ -481,6 +532,7 @@ onAuthStateChanged(auth, async u => {
     config = c.exists() ? c.data() : null;
     done = (s.exists() && s.data().done) || {};
     hidden = (s.exists() && s.data().hidden) || {};
+    custom = (s.exists() && s.data().custom) || {};
     if (!config) { $("head").innerHTML = `<p class="muted">No quests are set up for this account yet.</p>`; $("road").innerHTML = ""; return; }
     render();
   } catch (err) {
