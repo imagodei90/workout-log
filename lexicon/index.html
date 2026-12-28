@@ -20,9 +20,10 @@
   body {
     background: var(--bg); color: var(--text);
     font-family: 'Inter', -apple-system, sans-serif;
-    padding: 20px 20px 132px; max-width: 680px; margin: 0 auto; line-height: 1.5;
+    padding: 16px 16px 132px; max-width: 640px; margin: 0 auto; line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  @media (max-width: 480px) { body { padding-left: 12px; padding-right: 12px; padding-top: 12px; } }
 
   nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
   h1 { font-size: 20px; font-weight: 600; }
@@ -163,7 +164,7 @@
     border-top: 1px solid var(--border);
     padding: 10px 16px calc(11px + env(safe-area-inset-bottom));
   }
-  .player .inner { max-width: 680px; margin: 0 auto; }
+  .player .inner { max-width: 608px; margin: 0 auto; }
   .player.off { display: none; }
   .pt { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 7px; }
   .pt .now { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
